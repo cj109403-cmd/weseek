@@ -1,0 +1,150 @@
+global:
+  timezone: Asia/Shanghai
+  prompts:
+    global_rules: prompts/core/global_rules.md
+    router_judge: prompts/core/router_judge.md
+    search_guidelines: prompts/core/search_guidelines.md
+    memory_extract: prompts/core/memory_extract.md
+    weekly_review: prompts/core/weekly_review.md
+  models:
+    flash: deepseek-flash
+    pro: deepseek-v4-pro
+    asr_url: https://api.deepseek.com/v1/tools/asr
+  debounce:
+    mention_sec: 0.8
+    max_wait_sec: 8.0
+  memory:
+    l2_max_chars: 500
+    l3_top_k: 5
+    extract_batch_messages: 15
+    extract_idle_minutes: 10
+    extract_idle_min_messages: 4
+    weekly_review_max_chars: 150
+  alerts:
+    web_pinned_banner: true
+    record_system_events: true
+    webhook_optional: true
+  rate_limits:
+    group_per_minute: 6
+    global_per_hour: 60
+    global_per_day: 300
+    trial_half_mode: false
+  quiet_hours:
+    enabled: true
+    start: '23:30'
+    end: '07:30'
+sessions:
+  couple:
+    enabled: true
+    outbound: 'off'
+    session_type: group
+    profile_type: couple
+    display_name: 情侣/双人小群
+    wechat_thread_id: ''
+    bot_aliases:
+    - WeSeek
+    - 小助
+    persona_file: prompts/presets/couple.example.md
+    debounce_sec: 2.5
+    mention_debounce_sec: 0.8
+    max_wait_sec: 8.0
+    cooldown_sec: 45
+    always_reply: false
+    proactive_reply_enabled: true
+    split_chat_messages: true
+    split_max_chunks: 3
+    split_delay_sec:
+    - 0.8
+    - 1.8
+    sticker_enabled: true
+    sticker_probability: 0.35
+    web_search_enabled: true
+    pro_escalation_enabled: true
+    l1_context_limit: 45
+    version_check_chat_abort_delta: 3
+    proactive_max_per_10min: 2
+  family:
+    enabled: true
+    outbound: 'off'
+    session_type: group
+    profile_type: family
+    display_name: 家庭群
+    wechat_thread_id: ''
+    bot_aliases:
+    - WeSeek
+    - 小助
+    persona_file: prompts/presets/family.example.md
+    debounce_sec: 3.0
+    mention_debounce_sec: 0.8
+    max_wait_sec: 8.0
+    cooldown_sec: 180
+    always_reply: false
+    proactive_reply_enabled: true
+    split_chat_messages: true
+    split_max_chunks: 2
+    split_delay_sec:
+    - 1.0
+    - 1.8
+    sticker_enabled: true
+    sticker_probability: 0.15
+    web_search_enabled: true
+    pro_escalation_enabled: true
+    l1_context_limit: 35
+    version_check_chat_abort_delta: 3
+    proactive_max_per_day: 6
+  private:
+    enabled: true
+    outbound: 'off'
+    session_type: private
+    profile_type: private
+    display_name: 私人对话
+    wechat_thread_id: ''
+    peer_display_name: Alice
+    bot_aliases: []
+    persona_file: prompts/presets/private.example.md
+    debounce_sec: 1.5
+    mention_debounce_sec: 0.8
+    max_wait_sec: 8.0
+    cooldown_sec: 0
+    always_reply: true
+    proactive_reply_enabled: true
+    split_chat_messages: true
+    split_max_chunks: 3
+    split_delay_sec:
+    - 0.8
+    - 1.5
+    sticker_enabled: true
+    sticker_probability: 0.2
+    web_search_enabled: true
+    pro_escalation_enabled: true
+    l1_context_limit: 50
+    version_check_chat_abort_delta: 999
+  test:
+    enabled: true
+    outbound: 'off'
+    session_type: group
+    profile_type: friends
+    display_name: 好友/测试群
+    wechat_thread_id: ''
+    bot_aliases:
+    - WeSeek
+    - 小助
+    persona_file: prompts/presets/friends.example.md
+    debounce_sec: 2.5
+    mention_debounce_sec: 0.8
+    max_wait_sec: 8.0
+    cooldown_sec: 45
+    always_reply: false
+    proactive_reply_enabled: true
+    split_chat_messages: true
+    split_max_chunks: 3
+    split_delay_sec:
+    - 0.8
+    - 1.8
+    sticker_enabled: true
+    sticker_probability: 0.35
+    web_search_enabled: true
+    pro_escalation_enabled: true
+    l1_context_limit: 45
+    version_check_chat_abort_delta: 3
+    proactive_max_per_10min: 2

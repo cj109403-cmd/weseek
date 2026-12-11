@@ -1,0 +1,45 @@
+[
+  {
+    "t_ms": 37.7,
+    "http": 202,
+    "body": {
+      "accountId": "account-test-0001",
+      "clientId": "1000000001",
+      "createdAt": "2026-01-01T12:00:57Z",
+      "destination": "demo_group_001",
+      "errorCode": null,
+      "id": "send_demo_001",
+      "serverId": null,
+      "state": "queued"
+    }
+  },
+  {
+    "t_ms": 239.1,
+    "http": 200,
+    "body": {
+      "accountId": "account-test-0001",
+      "clientId": "1000000001",
+      "createdAt": "2026-01-01T12:00:58Z",
+      "destination": "demo_group_001",
+      "errorCode": null,
+      "id": "send_demo_001",
+      "serverId": null,
+      "state": "submitting"
+    }
+  },
+  {
+    "t_ms": 440.4,
+    "http": 200,
+    "body": {
+      "accountId": "account-test-0001",
+      "clientId": "1000000001",
+      "createdAt": "2026-01-01T12:00:59Z",
+      "destination": "demo_group_001",
+      "errorCode": null,
+      "id": "send_demo_001",
+      "localMessageId": "msg_demo_017",
+      "serverId": "1000000000000000018",
+      "state": "accepted"
+    }
+  }
+]

@@ -1,0 +1,72 @@
+# WeSeek Docker Compose 编排（适配 2C2G 轻量服务器）
+# 安全红线：
+# - 两个服务均使用 host 网络并仅监听 127.0.0.1（6174 / 8080），绝不向公网暴露任何端口；
+# - 严禁挂载 docker socket 或宿主机其他业务目录；
+# - agent-wechat-native 遵循上游 restart: "no"，避免异常时循环重连；
+# - 私有配置/定制人设请通过 gitignored 的 docker-compose.override.yml 挂载 prompts_custom/（详见 docs/deployment.md）。
+
+services:
+  agent-wechat-native:
+    image: ${AGENT_WECHAT_IMAGE:-ghcr.io/thisnick/agent-wechat-native@sha256:835392382fc4cf7be68ffadc8c18a66777d27aa992556511accc3b661a461c7b}
+    network_mode: host
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,mode=1777
+    volumes:
+      - native-data:/var/lib/agent-wechat
+      - native-scratch:/var/cache/agent-wechat
+      - ./server.toml:/etc/agent-wechat/server/config.toml:ro
+    secrets:
+      - source: native-api-token
+        target: wechat-api-token
+    stop_grace_period: 30s
+    restart: "no"
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  bot-brain:
+    build: .
+    image: weseek/bot-brain:latest
+    network_mode: host
+    restart: unless-stopped
+    mem_limit: 512m
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      IN_DOCKER_BRIDGE: "false"
+      ADMIN_HOST: "127.0.0.1"
+      ADMIN_PORT: "8080"
+      AGENT_WECHAT_URL: "http://127.0.0.1:6174"
+      DATA_DIR: "/app/data"
+      TZ: "Asia/Shanghai"
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+      - ./prompts:/app/prompts
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)"]
+      interval: 30s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  native-data:
+  native-scratch:
+
+secrets:
+  native-api-token:
+    file: ./secrets/api-token

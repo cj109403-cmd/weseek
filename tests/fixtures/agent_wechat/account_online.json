@@ -1,0 +1,20 @@
+{
+  "alias": "bot",
+  "authenticated": true,
+  "autoConnect": true,
+  "connection": "online",
+  "contactSyncReady": true,
+  "id": "account-test-0001",
+  "incomingTransport": "native_push",
+  "nativeRuntime": true,
+  "ownUsername": "user_bot_self",
+  "pendingCursorProjection": false,
+  "pendingMessageRecalls": 0,
+  "pendingProjectionBatches": 0,
+  "pendingReadProjections": 0,
+  "pendingRecallProjections": 0,
+  "pendingSavedLoginProjection": false,
+  "profileRecoveryPending": false,
+  "schemaCompatibility": "unverified",
+  "storageMode": "managed"
+}

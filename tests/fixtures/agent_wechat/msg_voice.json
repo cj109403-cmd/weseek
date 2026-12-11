@@ -1,0 +1,152 @@
+{
+  "file": "ev_009_message.committed.json",
+  "event": {
+    "cursor": "428",
+    "kind": "message.committed",
+    "data": {
+      "direction": "incoming",
+      "messageId": "msg_demo_016",
+      "origin": "live",
+      "threadId": "demo_group_001"
+    },
+    "createdAt": "2026-01-01T12:00:51Z"
+  },
+  "message": {
+    "accountId": "account-test-0001",
+    "appMessageType": null,
+    "body": null,
+    "createdAt": "2026-01-01T12:00:52Z",
+    "direction": "incoming",
+    "id": "msg_demo_016",
+    "link": null,
+    "media": [],
+    "mentions": {
+      "all": false,
+      "self": false,
+      "source": "msgsource.atuserlist",
+      "state": "known",
+      "userIds": []
+    },
+    "peerId": "demo_group_001",
+    "projection": "official-profile",
+    "quote": null,
+    "senderId": "user_alice",
+    "serverId": "1000000000000000017",
+    "threadId": "demo_group_001",
+    "type": 34,
+    "version": "000000000000000000000000000000000000000000000000000000000000001b"
+  },
+  "assets": {
+    "items": [
+      {
+        "accountId": "account-test-0001",
+        "actualVariant": null,
+        "advertisedByteLength": 1024,
+        "animationFrames": null,
+        "autoDownloadAllowed": true,
+        "byteLength": null,
+        "contentType": null,
+        "contentUrl": null,
+        "expiresAt": null,
+        "filename": null,
+        "id": "asset_demo_008",
+        "jobId": null,
+        "kind": "voice",
+        "messageId": "msg_demo_016",
+        "officialWriteback": "pending",
+        "reason": null,
+        "retryable": true,
+        "sha256": null,
+        "state": "pending",
+        "variant": "normal"
+      },
+      {
+        "accountId": "account-test-0001",
+        "actualVariant": null,
+        "advertisedByteLength": 1024,
+        "animationFrames": null,
+        "autoDownloadAllowed": false,
+        "byteLength": null,
+        "contentType": null,
+        "contentUrl": null,
+        "expiresAt": null,
+        "filename": null,
+        "id": "asset_demo_009",
+        "jobId": null,
+        "kind": "voice",
+        "messageId": "msg_demo_016",
+        "officialWriteback": "pending",
+        "reason": null,
+        "retryable": true,
+        "sha256": null,
+        "state": "pending",
+        "variant": "encoded"
+      }
+    ]
+  },
+  "media_summary": [
+    {
+      "asset_id": "asset_demo_008",
+      "kind": "voice",
+      "initial_state": "pending",
+      "variant": "normal",
+      "job_final_state": "available",
+      "content_status": 200,
+      "content_type": "audio/wav",
+      "byte_len": 329004,
+      "magic_hex": "5249464624050500"
+    },
+    {
+      "asset_id": "asset_demo_009",
+      "kind": "voice",
+      "initial_state": "pending",
+      "variant": "encoded",
+      "job_error": "HTTP Error 409: Conflict",
+      "content_error": "HTTP Error 409: Conflict"
+    }
+  ],
+  "media_jobs": [
+    [
+      {
+        "accountId": "account-test-0001",
+        "assetId": "asset_demo_008",
+        "attempts": 0,
+        "cancelRequested": false,
+        "completedBytes": 0,
+        "createdAt": "2026-01-01T12:00:53Z",
+        "id": "job_demo_007",
+        "kind": "download",
+        "phase": "queued",
+        "reason": null,
+        "result": null,
+        "retryable": false,
+        "serverMessageId": null,
+        "sourceId": null,
+        "state": "queued",
+        "threadId": null,
+        "totalBytes": null,
+        "updatedAt": "2026-01-01T12:00:54Z"
+      },
+      {
+        "id": "job_demo_007",
+        "accountId": "account-test-0001",
+        "kind": "download",
+        "state": "available",
+        "phase": "completed",
+        "attempts": 1,
+        "cancelRequested": false,
+        "retryable": false,
+        "reason": null,
+        "assetId": "asset_demo_008",
+        "sourceId": null,
+        "threadId": null,
+        "serverMessageId": null,
+        "completedBytes": 1024,
+        "totalBytes": 1024,
+        "result": null,
+        "createdAt": "2026-01-01T12:00:55Z",
+        "updatedAt": "2026-01-01T12:00:56Z"
+      }
+    ]
+  ]
+}

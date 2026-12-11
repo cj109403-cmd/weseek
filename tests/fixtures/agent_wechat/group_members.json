@@ -1,0 +1,119 @@
+{
+  "asOfEventCursor": "318",
+  "coverage": {
+    "databases": [
+      {
+        "bytes": 16384,
+        "generation": "0000000000000000000000000000000000000000000000000000000000000002",
+        "hasWal": true,
+        "plaintext": false,
+        "relativePath": "contact/contact.db",
+        "state": "readable"
+      },
+      {
+        "bytes": 16384,
+        "generation": "0000000000000000000000000000000000000000000000000000000000000003",
+        "hasWal": true,
+        "plaintext": false,
+        "relativePath": "emoticon/emoticon.db",
+        "state": "readable"
+      },
+      {
+        "bytes": 16384,
+        "generation": "0000000000000000000000000000000000000000000000000000000000000004",
+        "hasWal": true,
+        "plaintext": false,
+        "relativePath": "general/general.db",
+        "state": "readable"
+      },
+      {
+        "bytes": 16384,
+        "generation": "0000000000000000000000000000000000000000000000000000000000000005",
+        "hasWal": true,
+        "plaintext": false,
+        "relativePath": "hardlink/hardlink.db",
+        "state": "readable"
+      },
+      {
+        "bytes": 16384,
+        "generation": "0000000000000000000000000000000000000000000000000000000000000006",
+        "hasWal": true,
+        "plaintext": false,
+        "relativePath": "head_image/head_image.db",
+        "state": "readable"
+      },
+      {
+        "bytes": 16384,
+        "generation": "0000000000000000000000000000000000000000000000000000000000000007",
+        "hasWal": true,
+        "plaintext": false,
+        "relativePath": "message/media_0.db",
+        "state": "readable"
+      },
+      {
+        "bytes": 16384,
+        "generation": "0000000000000000000000000000000000000000000000000000000000000008",
+        "hasWal": true,
+        "plaintext": false,
+        "relativePath": "message/message_0.db",
+        "state": "readable"
+      },
+      {
+        "bytes": 16384,
+        "generation": "0000000000000000000000000000000000000000000000000000000000000009",
+        "hasWal": true,
+        "plaintext": false,
+        "relativePath": "message/message_resource.db",
+        "state": "readable"
+      },
+      {
+        "bytes": 16384,
+        "generation": "000000000000000000000000000000000000000000000000000000000000000a",
+        "hasWal": true,
+        "plaintext": false,
+        "relativePath": "session/session.db",
+        "state": "readable"
+      }
+    ],
+    "partial": false
+  },
+  "items": [
+    {
+      "alias": "Alice",
+      "classification": {
+        "businessKind": null,
+        "businessType": null,
+        "category": "unknown",
+        "namespace": "wechat",
+        "openIm": null
+      },
+      "displayName": "Alice",
+      "id": "user_alice",
+      "mentionName": "Alice",
+      "nickname": "Alice",
+      "roomDisplayName": null,
+      "username": "user_alice",
+      "version": "0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "alias": null,
+      "classification": {
+        "businessKind": null,
+        "businessType": null,
+        "category": "unknown",
+        "namespace": "wechat",
+        "openIm": null
+      },
+      "displayName": "小助",
+      "id": "user_bot_self",
+      "mentionName": "小助",
+      "nickname": "WeSeek",
+      "roomDisplayName": "小助",
+      "username": "user_bot_self",
+      "version": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+  ],
+  "nextCursor": null,
+  "sourceGeneration": "0000000000000000000000000000000000000000000000000000000000000001",
+  "viewExpiresAt": 1796729810
+}

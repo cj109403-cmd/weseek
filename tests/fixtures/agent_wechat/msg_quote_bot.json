@@ -1,0 +1,52 @@
+{
+  "file": "ev_004_message.committed.json",
+  "event": {
+    "cursor": "341",
+    "kind": "message.committed",
+    "data": {
+      "direction": "incoming",
+      "messageId": "msg_demo_012",
+      "origin": "live",
+      "threadId": "demo_group_001"
+    },
+    "createdAt": "2026-01-01T12:00:27Z"
+  },
+  "message": {
+    "accountId": "account-test-0001",
+    "appMessageType": 57,
+    "body": "引用",
+    "createdAt": "2026-01-01T12:00:28Z",
+    "direction": "incoming",
+    "id": "msg_demo_012",
+    "link": null,
+    "media": [],
+    "mentions": {
+      "all": false,
+      "self": false,
+      "source": "msgsource.atuserlist",
+      "state": "known",
+      "userIds": []
+    },
+    "peerId": "demo_group_001",
+    "projection": "official-profile",
+    "quote": {
+      "appMessageType": null,
+      "direction": "outgoing",
+      "embeddedImage": false,
+      "embeddedText": "测试",
+      "senderId": "user_bot_self",
+      "senderName": "小助",
+      "serverId": "1000000000000000012",
+      "state": "embedded",
+      "type": 1
+    },
+    "senderId": "user_alice",
+    "serverId": "1000000000000000013",
+    "threadId": "demo_group_001",
+    "type": 49,
+    "version": "0000000000000000000000000000000000000000000000000000000000000016"
+  },
+  "assets": null,
+  "media_summary": null,
+  "media_jobs": null
+}

@@ -1,0 +1,122 @@
+{
+  "file": "ev_007_message.committed.json",
+  "event": {
+    "cursor": "391",
+    "kind": "message.committed",
+    "data": {
+      "direction": "incoming",
+      "messageId": "msg_demo_013",
+      "origin": "live",
+      "threadId": "demo_group_001"
+    },
+    "createdAt": "2026-01-01T12:00:33Z"
+  },
+  "message": {
+    "accountId": "account-test-0001",
+    "appMessageType": null,
+    "body": null,
+    "createdAt": "2026-01-01T12:00:34Z",
+    "direction": "incoming",
+    "id": "msg_demo_013",
+    "link": null,
+    "media": [],
+    "mentions": {
+      "all": false,
+      "self": false,
+      "source": "msgsource.atuserlist",
+      "state": "known",
+      "userIds": []
+    },
+    "peerId": "demo_group_001",
+    "projection": "official-profile",
+    "quote": null,
+    "senderId": "user_alice",
+    "serverId": "1000000000000000014",
+    "threadId": "demo_group_001",
+    "type": 47,
+    "version": "0000000000000000000000000000000000000000000000000000000000000018"
+  },
+  "assets": {
+    "items": [
+      {
+        "accountId": "account-test-0001",
+        "actualVariant": null,
+        "advertisedByteLength": 1024,
+        "animationFrames": null,
+        "autoDownloadAllowed": true,
+        "byteLength": null,
+        "contentType": null,
+        "contentUrl": null,
+        "expiresAt": null,
+        "filename": null,
+        "id": "asset_demo_005",
+        "jobId": null,
+        "kind": "sticker",
+        "messageId": "msg_demo_013",
+        "officialWriteback": "unsupported",
+        "reason": null,
+        "retryable": true,
+        "sha256": null,
+        "state": "pending",
+        "variant": "original"
+      }
+    ]
+  },
+  "media_summary": [
+    {
+      "asset_id": "asset_demo_005",
+      "kind": "sticker",
+      "initial_state": "pending",
+      "variant": "original",
+      "job_final_state": "available",
+      "content_status": 200,
+      "content_type": "image/gif",
+      "byte_len": 17289,
+      "magic_hex": "474946383761f000"
+    }
+  ],
+  "media_jobs": [
+    [
+      {
+        "accountId": "account-test-0001",
+        "assetId": "asset_demo_005",
+        "attempts": 0,
+        "cancelRequested": false,
+        "completedBytes": 0,
+        "createdAt": "2026-01-01T12:00:35Z",
+        "id": "job_demo_004",
+        "kind": "download",
+        "phase": "queued",
+        "reason": null,
+        "result": null,
+        "retryable": false,
+        "serverMessageId": null,
+        "sourceId": null,
+        "state": "queued",
+        "threadId": null,
+        "totalBytes": null,
+        "updatedAt": "2026-01-01T12:00:36Z"
+      },
+      {
+        "id": "job_demo_004",
+        "accountId": "account-test-0001",
+        "kind": "download",
+        "state": "available",
+        "phase": "completed",
+        "attempts": 1,
+        "cancelRequested": false,
+        "retryable": false,
+        "reason": null,
+        "assetId": "asset_demo_005",
+        "sourceId": null,
+        "threadId": null,
+        "serverMessageId": null,
+        "completedBytes": 1024,
+        "totalBytes": 1024,
+        "result": null,
+        "createdAt": "2026-01-01T12:00:37Z",
+        "updatedAt": "2026-01-01T12:00:38Z"
+      }
+    ]
+  ]
+}

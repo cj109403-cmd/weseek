@@ -1,0 +1,80 @@
+{
+  "file": "ev_012_message.committed.json",
+  "event": {
+    "cursor": "451",
+    "kind": "message.committed",
+    "data": {
+      "direction": "incoming",
+      "messageId": "msg_demo_008",
+      "origin": "live",
+      "threadId": "demo_group_001"
+    },
+    "createdAt": "2026-01-01T12:00:15Z"
+  },
+  "message": {
+    "accountId": "account-test-0001",
+    "appMessageType": 5,
+    "body": "[Link] 示例分享文章标题\n示例文章简介\nhttps://example.invalid/article/123",
+    "createdAt": "2026-01-01T12:00:16Z",
+    "direction": "incoming",
+    "id": "msg_demo_008",
+    "link": {
+      "description": "示例文章简介",
+      "sourceName": "邮政速递便民通",
+      "title": "示例分享文章标题",
+      "url": "https://example.invalid/article/123"
+    },
+    "media": [],
+    "mentions": {
+      "all": false,
+      "self": false,
+      "source": "msgsource.atuserlist",
+      "state": "known",
+      "userIds": []
+    },
+    "peerId": "demo_group_001",
+    "projection": "official-profile",
+    "quote": null,
+    "senderId": "user_alice",
+    "serverId": "1000000000000000008",
+    "threadId": "demo_group_001",
+    "type": 49,
+    "version": "0000000000000000000000000000000000000000000000000000000000000012"
+  },
+  "assets": {
+    "items": [
+      {
+        "accountId": "account-test-0001",
+        "actualVariant": null,
+        "animationFrames": null,
+        "autoDownloadAllowed": true,
+        "byteLength": null,
+        "contentType": null,
+        "contentUrl": null,
+        "expiresAt": null,
+        "filename": "link-preview",
+        "id": "asset_demo_001",
+        "jobId": null,
+        "kind": "image",
+        "messageId": "msg_demo_008",
+        "officialWriteback": "unsupported",
+        "reason": null,
+        "retryable": true,
+        "sha256": null,
+        "state": "pending",
+        "variant": "thumbnail"
+      }
+    ]
+  },
+  "media_summary": [
+    {
+      "asset_id": "asset_demo_001",
+      "kind": "image",
+      "initial_state": "pending",
+      "variant": "thumbnail",
+      "job_error": "HTTP Error 409: Conflict",
+      "content_error": "HTTP Error 409: Conflict"
+    }
+  ],
+  "media_jobs": null
+}

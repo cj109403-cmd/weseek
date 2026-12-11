@@ -1,0 +1,25 @@
+{
+  "administratorIds": [],
+  "announcement": "",
+  "canMentionAll": false,
+  "classification": {
+    "businessKind": null,
+    "businessType": null,
+    "category": "group",
+    "namespace": "wechat",
+    "openIm": null
+  },
+  "displayName": "Demo Group",
+  "id": "demo_group_001",
+  "isInGroup": true,
+  "minimized": false,
+  "muted": false,
+  "myDisplayName": "小助",
+  "name": "Demo Group",
+  "ownerId": "user_alice",
+  "remark": "",
+  "roomId": "demo_group_001",
+  "rosterCoverage": "partial",
+  "source": "cached",
+  "version": "0000000000000000000000000000000000000000000000000000000000000001"
+}

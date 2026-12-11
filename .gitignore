@@ -1,0 +1,41 @@
+# Python & test caches
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment & secrets (allow only .env.example)
+.env
+.env.*
+!.env.example
+secrets/
+*.key
+*.pem
+*.enc
+
+# Private overlay & local sanitization keyword list
+prompts_custom/
+docker-compose.override.yml
+.sanitize_keywords.local
+
+# Runtime data, databases & logs
+data/
+backups/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+
+# OS / IDE junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

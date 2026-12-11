@@ -1,0 +1,15 @@
+.git
+.venv
+.env
+.env.*
+secrets
+data
+backups
+prompts_custom
+.sanitize_keywords.local
+__pycache__
+.pytest_cache
+tests
+*.pyc
+*.log
+*.enc

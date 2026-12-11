@@ -1,0 +1,212 @@
+[
+  {
+    "file": "ev_013_message.committed.json",
+    "event": {
+      "cursor": "464",
+      "kind": "message.committed",
+      "data": {
+        "direction": "incoming",
+        "messageId": "msg_demo_003",
+        "origin": "live",
+        "threadId": "demo_group_001"
+      },
+      "createdAt": "2026-01-01T12:00:05Z"
+    },
+    "message": {
+      "accountId": "account-test-0001",
+      "appMessageType": null,
+      "body": "1",
+      "createdAt": "2026-01-01T12:00:06Z",
+      "direction": "incoming",
+      "id": "msg_demo_003",
+      "link": null,
+      "media": [],
+      "mentions": {
+        "all": false,
+        "self": false,
+        "source": "msgsource.atuserlist",
+        "state": "known",
+        "userIds": []
+      },
+      "peerId": "demo_group_001",
+      "projection": "official-profile",
+      "quote": null,
+      "senderId": "user_alice",
+      "serverId": "1000000000000000003",
+      "threadId": "demo_group_001",
+      "type": 1,
+      "version": "000000000000000000000000000000000000000000000000000000000000000d"
+    },
+    "assets": null,
+    "media_summary": null,
+    "media_jobs": null
+  },
+  {
+    "file": "ev_014_message.committed.json",
+    "event": {
+      "cursor": "468",
+      "kind": "message.committed",
+      "data": {
+        "direction": "incoming",
+        "messageId": "msg_demo_004",
+        "origin": "live",
+        "threadId": "demo_group_001"
+      },
+      "createdAt": "2026-01-01T12:00:07Z"
+    },
+    "message": {
+      "accountId": "account-test-0001",
+      "appMessageType": null,
+      "body": "2",
+      "createdAt": "2026-01-01T12:00:08Z",
+      "direction": "incoming",
+      "id": "msg_demo_004",
+      "link": null,
+      "media": [],
+      "mentions": {
+        "all": false,
+        "self": false,
+        "source": "msgsource.atuserlist",
+        "state": "known",
+        "userIds": []
+      },
+      "peerId": "demo_group_001",
+      "projection": "official-profile",
+      "quote": null,
+      "senderId": "user_alice",
+      "serverId": "1000000000000000004",
+      "threadId": "demo_group_001",
+      "type": 1,
+      "version": "000000000000000000000000000000000000000000000000000000000000000e"
+    },
+    "assets": null,
+    "media_summary": null,
+    "media_jobs": null
+  },
+  {
+    "file": "ev_015_message.committed.json",
+    "event": {
+      "cursor": "472",
+      "kind": "message.committed",
+      "data": {
+        "direction": "incoming",
+        "messageId": "msg_demo_005",
+        "origin": "live",
+        "threadId": "demo_group_001"
+      },
+      "createdAt": "2026-01-01T12:00:09Z"
+    },
+    "message": {
+      "accountId": "account-test-0001",
+      "appMessageType": null,
+      "body": "3",
+      "createdAt": "2026-01-01T12:00:10Z",
+      "direction": "incoming",
+      "id": "msg_demo_005",
+      "link": null,
+      "media": [],
+      "mentions": {
+        "all": false,
+        "self": false,
+        "source": "msgsource.atuserlist",
+        "state": "known",
+        "userIds": []
+      },
+      "peerId": "demo_group_001",
+      "projection": "official-profile",
+      "quote": null,
+      "senderId": "user_alice",
+      "serverId": "1000000000000000005",
+      "threadId": "demo_group_001",
+      "type": 1,
+      "version": "000000000000000000000000000000000000000000000000000000000000000f"
+    },
+    "assets": null,
+    "media_summary": null,
+    "media_jobs": null
+  },
+  {
+    "file": "ev_016_message.committed.json",
+    "event": {
+      "cursor": "476",
+      "kind": "message.committed",
+      "data": {
+        "direction": "incoming",
+        "messageId": "msg_demo_006",
+        "origin": "live",
+        "threadId": "demo_group_001"
+      },
+      "createdAt": "2026-01-01T12:00:11Z"
+    },
+    "message": {
+      "accountId": "account-test-0001",
+      "appMessageType": null,
+      "body": "4",
+      "createdAt": "2026-01-01T12:00:12Z",
+      "direction": "incoming",
+      "id": "msg_demo_006",
+      "link": null,
+      "media": [],
+      "mentions": {
+        "all": false,
+        "self": false,
+        "source": "msgsource.atuserlist",
+        "state": "known",
+        "userIds": []
+      },
+      "peerId": "demo_group_001",
+      "projection": "official-profile",
+      "quote": null,
+      "senderId": "user_alice",
+      "serverId": "1000000000000000006",
+      "threadId": "demo_group_001",
+      "type": 1,
+      "version": "0000000000000000000000000000000000000000000000000000000000000010"
+    },
+    "assets": null,
+    "media_summary": null,
+    "media_jobs": null
+  },
+  {
+    "file": "ev_017_message.committed.json",
+    "event": {
+      "cursor": "480",
+      "kind": "message.committed",
+      "data": {
+        "direction": "incoming",
+        "messageId": "msg_demo_007",
+        "origin": "live",
+        "threadId": "demo_group_001"
+      },
+      "createdAt": "2026-01-01T12:00:13Z"
+    },
+    "message": {
+      "accountId": "account-test-0001",
+      "appMessageType": null,
+      "body": "5",
+      "createdAt": "2026-01-01T12:00:14Z",
+      "direction": "incoming",
+      "id": "msg_demo_007",
+      "link": null,
+      "media": [],
+      "mentions": {
+        "all": false,
+        "self": false,
+        "source": "msgsource.atuserlist",
+        "state": "known",
+        "userIds": []
+      },
+      "peerId": "demo_group_001",
+      "projection": "official-profile",
+      "quote": null,
+      "senderId": "user_alice",
+      "serverId": "1000000000000000007",
+      "threadId": "demo_group_001",
+      "type": 1,
+      "version": "0000000000000000000000000000000000000000000000000000000000000011"
+    },
+    "assets": null,
+    "media_summary": null,
+    "media_jobs": null
+  }
+]

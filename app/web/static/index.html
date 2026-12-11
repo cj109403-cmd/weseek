@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>微信 AI 群友 · 本地管理后台</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #07c160;
+    --primary-dark: #06ad56;
+    --danger: #dc2626;
+    --warn: #d97706;
+    --info: #2563eb;
+    --wx-bg: #ededed;
+    --wx-user: #95ec69;
+    --wx-bot: #ffffff;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: #111827;
+    color: #fff;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .badge-ok { background: #dcfce7; color: #166534; }
+  .badge-warn { background: #fef3c7; color: #92400e; }
+  .badge-danger { background: #fee2e2; color: #991b1b; }
+  .badge-info { background: #dbeafe; color: #1e40af; }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  nav button {
+    border: none;
+    background: rgba(255,255,255,0.1);
+    color: #e5e7eb;
+    padding: 7px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.15s;
+  }
+  nav button:hover { background: rgba(255,255,255,0.2); }
+  nav button.active { background: var(--primary); color: #fff; }
+  main {
+    max-width: 1180px;
+    margin: 16px auto 40px;
+    padding: 0 14px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .card h3 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 14px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .alert-banner {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 5px solid var(--danger);
+    color: #991b1b;
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .alert-banner.warn {
+    background: #fffbeb;
+    border-color: #fde68a;
+    border-left-color: var(--warn);
+    color: #92400e;
+  }
+  .session-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .pill-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .btn:hover { background: #f8fafc; }
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-danger {
+    background: #fff;
+    border-color: #fca5a5;
+    color: var(--danger);
+  }
+  .btn-danger:hover { background: #fef2f2; }
+  .btn-sm { padding: 4px 9px; font-size: 12px; }
+  input[type="text"], input[type="number"], input[type="password"], select, textarea {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  textarea { resize: vertical; min-height: 74px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row > * { flex: 1 1 auto; }
+  .row .fit { flex: 0 0 auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+  th, td {
+    text-align: left;
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    white-space: nowrap;
+  }
+  td.wrap-cell { white-space: normal; }
+  th { background: #f8fafc; color: var(--muted); font-weight: 600; }
+  .progress-wrap {
+    position: relative;
+    height: 16px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--primary);
+    transition: width 0.3s;
+  }
+  .progress-bar.warn { background: var(--warn); }
+  .progress-bar.danger { background: var(--danger); }
+  .progress-mark {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #92400e;
+  }
+  .muted { color: var(--muted); font-size: 12px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .sticker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 12px;
+  }
+  .sticker-card {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sticker-card img {
+    width: 100%;
+    height: 130px;
+    object-fit: contain;
+    background: #f8fafc;
+    border-radius: 6px;
+  }
+  /* WeChat Sandbox */
+  .sandbox-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 860px) {
+    .sandbox-layout { grid-template-columns: 1fr; }
+  }
+  .chat-window {
+    background: var(--wx-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    height: 460px;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .msg-row { display: flex; flex-direction: column; max-width: 82%; }
+  .msg-row.user { align-self: flex-end; align-items: flex-end; }
+  .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
+  .msg-row.system { align-self: center; align-items: center; max-width: 95%; }
+  .msg-meta { font-size: 11px; color: #64748b; margin-bottom: 3px; display: flex; gap: 6px; align-items: center; }
+  .bubble {
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-shadow: 0 1px 1px rgba(0,0,0,0.06);
+  }
+  .msg-row.user .bubble { background: var(--wx-user); color: #111; }
+  .msg-row.assistant .bubble { background: var(--wx-bot); color: #111; }
+  .msg-row.system .bubble {
+    background: rgba(0,0,0,0.08);
+    color: #555;
+    font-size: 12px;
+    padding: 4px 10px;
+    box-shadow: none;
+  }
+  .bubble.revoked { opacity: 0.55; text-decoration: line-through; }
+  .bubble img {
+    max-width: 210px;
+    max-height: 210px;
+    border-radius: 6px;
+    display: block;
+    margin-top: 4px;
+  }
+  .toast {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    z-index: 99;
+    display: none;
+    max-width: 360px;
+  }
+  .toast.show { display: block; }
+  .field-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  pre.debug-json {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    overflow-x: auto;
+    max-height: 360px;
+    margin: 6px 0 0;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>WeSeek · 本地控制台</span>
+    <span id="hdr-status" class="badge badge-ok">127.0.0.1</span>
+  </div>
+  <nav id="main-nav">
+    <button data-tab="overview" class="active">总览与状态</button>
+    <button data-tab="memory">记忆管理</button>
+    <button data-tab="config">人设与参数</button>
+    <button data-tab="stickers">表情包库</button>
+    <button data-tab="sandbox">模拟群聊沙盒</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 可选 Token 鉴权条（仅当后端配置了 ADMIN_TOKEN 时显示） -->
+  <div id="auth-box" class="card" style="display:none;">
+    <h3>需要管理后台 Token 鉴权</h3>
+    <div class="row">
+      <input id="admin-token-input" type="password" placeholder="请输入 .env 中配置的 ADMIN_TOKEN" />
+      <button class="btn btn-primary fit" onclick="saveAdminToken()">登录解锁</button>
+    </div>
+  </div>
+
+  <!-- ==================== Tab 1: 总览与状态 ==================== -->
+  <section id="tab-overview" class="tab-panel active">
+    <div id="pinned-alerts-area"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>
+          <span>费用监控与熔断进度</span>
+          <button class="btn btn-sm" onclick="loadOverview()">刷新</button>
+        </h3>
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <div class="muted">今日有效费用（北京时间 <span id="ov-date">--</span>）</div>
+            <div style="font-size:24px;font-weight:700;">¥<span id="ov-spent">0.0000</span></div>
+          </div>
+          <div style="text-align:right;">
+            <div class="muted">本月累计</div>
+            <div style="font-size:18px;font-weight:600;">¥<span id="ov-monthly">0.0000</span></div>
+          </div>
+        </div>
+        <div class="progress-wrap" title="橙线=软限 2.00 元，满格=硬限 5.00 元">
+          <div id="ov-progress-bar" class="progress-bar" style="width:0%;"></div>
+          <div id="ov-soft-mark" class="progress-mark" style="left:40%;"></div>
+        </div>
+        <div class="row muted" style="justify-content:space-between;">
+          <span id="ov-budget-badges">状态：正常</span>
+          <span>软限 ¥<span id="ov-soft">2.00</span> / 硬限 ¥<span id="ov-hard">5.00</span></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>
+          <span>运行组件与告警配置</span>
+          <div class="row fit">
+            <button id="btn-emergency-mute" class="btn btn-danger btn-sm" onclick="triggerEmergencyMute()">🚨 紧急停嘴</button>
+            <button id="btn-emergency-resume" class="btn btn-sm" style="display:none;" onclick="releaseEmergencyMute()">解除停嘴</button>
+            <button class="btn btn-sm" onclick="triggerTestAlert()">触发测试告警</button>
+          </div>
+        </h3>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+          <div>通信适配器：<span id="ov-adapter" class="badge badge-ok">--</span></div>
+          <div>发送总开关：<span id="ov-outbound" class="badge badge-warn">--</span></div>
+          <div>百炼 Embedding：<span id="ov-embedding" class="badge">--</span></div>
+          <div>告警机制：<span id="ov-alert-mode" class="badge badge-info">Web 置顶 + system_events</span></div>
+          <div class="muted">两级开关（全局 OUTBOUND_MODE 与会话 outbound）取较严一档；紧急停嘴重启后依然生效。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>四会话物理隔离 Worker 状态</h3>
+      <div id="ov-workers" class="grid-3"></div>
+    </div>
+
+    <div class="card">
+      <h3>未绑定会话列表（已忽略，不处理消息）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>threadId</th><th>群名 / 昵称</th><th>类型</th><th>首次出现</th><th>消息数</th><th>绑定到会话</th></tr></thead>
+          <tbody id="ov-unbound-body"><tr><td colspan="6" class="muted">暂无未绑定会话</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" style="min-width:0;">
+        <h3>今日费用明细（按会话 / 模型）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>会话</th><th>模型</th><th>调用</th><th>Prompt / 命中</th><th>输出</th><th>费用 (元)</th></tr></thead>
+            <tbody id="ov-breakdown-body"><tr><td colspan="6" class="muted">暂无调用记录</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" style="min-width:0;">
+        <h3>最近系统事件（global_meta.db / system_events）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>时间</th><th>类型</th><th>详情</th></tr></thead>
+            <tbody id="ov-events-body"><tr><td colspan="3" class="muted">暂无事件</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Tab 2: 记忆管理 ==================== -->
+  <section id="tab-memory" class="tab-panel">
+    <div class="session-pills" id="mem-session-pills">
+      <button class="pill-btn active" data-sid="couple">情侣群 (couple)</button>
+      <button class="pill-btn" data-sid="family">家庭群 (family)</button>
+      <button class="pill-btn" data-sid="private">私人对话 (private)</button>
+      <button class="pill-btn" data-sid="test">测试群 (test)</button>
+      <span id="mem-db-label" class="badge badge-info mono">data/sessions/couple/memory.db</span>
+    </div>
+
+    <!-- 每周微调草稿审核 -->
+    <div class="card">
+      <h3>
+        <span>每周人格微调草稿审核（pending_review_draft）</span>
+        <div class="row fit">
+          <button class="btn btn-sm" onclick="triggerWeeklyReview()">手动触发一次复盘</button>
+          <button class="btn btn-primary btn-sm" onclick="approveReview()">一键批准生效</button>
+          <button class="btn btn-danger btn-sm" onclick="rejectReview()">驳回清空</button>
+        </div>
+      </h3>
+      <div id="mem-review-draft" class="muted">暂无待审核草稿</div>
+    </div>
+
+    <div class="grid-2">
+      <!-- L2 群画像 -->
+      <div class="card">
+        <h3>
+          <span>L2 会话档案（group_profile）</span>
+          <button class="btn btn-primary btn-sm" onclick="saveGroupProfile()">保存档案</button>
+        </h3>
+        <div style="margin-bottom:8px;">
+          <label class="field-label">已生效风格微调（style_summary）</label>
+          <textarea id="mem-style-summary" placeholder="批准每周草稿后自动写入，也可手动微调"></textarea>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label class="field-label">群内黑话与常用梗（slang_and_memes）</label>
+          <textarea id="mem-slang" placeholder="用中文分号分隔，如：经典罗生门；香菜战场"></textarea>
+        </div>
+        <div>
+          <label class="field-label">压缩后 L2 注入预览（<span id="mem-l2-len">0</span> / <span id="mem-l2-max">500</span> 字硬上限）</label>
+          <pre id="mem-l2-preview" class="mono" style="background:#f8fafc;padding:8px;border-radius:6px;white-space:pre-wrap;margin:0;"></pre>
+        </div>
+      </div>
+
+      <!-- L2 成员卡片 -->
+      <div class="card">
+        <h3>L2 成员卡片（member_cards）</h3>
+        <div class="form-grid" style="margin-bottom:8px;">
+          <div><label class="field-label">sender_id (wxid)</label><input id="mc-sender-id" type="text" placeholder="wx_aunt" /></div>
+          <div><label class="field-label">展示昵称</label><input id="mc-display-name" type="text" placeholder="大姨" /></div>
+          <div><label class="field-label">辈分/称呼</label><input id="mc-addressing" type="text" placeholder="大姨" /></div>
+          <div><label class="field-label">角色标签</label><input id="mc-role-tag" type="text" placeholder="养生达人" /></div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <input id="mc-summary" type="text" placeholder="一句话成员画像（严禁写入隐私信息）" />
+          <button class="btn btn-primary fit" onclick="saveMemberCard()">新增 / 更新卡片</button>
+        </div>
+        <table>
+          <thead><tr><th>成员</th><th>称呼 / 标签</th><th>画像</th><th>操作</th></tr></thead>
+          <tbody id="mem-cards-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- L3 长期记忆 -->
+    <div class="card">
+      <h3>
+        <span>L3 长期事件记忆（episodic_memories · 物理硬删除同步 FTS5）</span>
+        <span id="mem-search-mode" class="badge">list</span>
+      </h3>
+      <div class="row" style="margin-bottom:10px;">
+        <input id="mem-search-q" type="text" placeholder="搜索本会话记忆（支持 FTS5 + <=2字短词 LIKE + 百炼向量混合召回）" />
+        <select id="mem-filter-cat" class="fit" style="width:150px;">
+          <option value="">全部分类</option>
+          <option value="preference">preference</option>
+          <option value="relationship">relationship</option>
+          <option value="event">event</option>
+          <option value="taboo">taboo</option>
+          <option value="plan">plan</option>
+          <option value="fact">fact</option>
+          <option value="meme">meme</option>
+        </select>
+        <button class="btn fit" onclick="loadSessionMemory()">检索</button>
+      </div>
+
+      <div class="row" style="margin-bottom:12px;background:#f8fafc;padding:10px;border-radius:8px;">
+        <input id="new-mem-owner" type="text" placeholder="归属 sender_id（可空）" style="max-width:150px;" />
+        <select id="new-mem-cat" style="max-width:140px;">
+          <option value="preference">preference</option>
+          <option value="taboo">taboo</option>
+          <option value="relationship">relationship</option>
+          <option value="event">event</option>
+          <option value="plan">plan</option>
+          <option value="fact">fact</option>
+          <option value="meme">meme</option>
+        </select>
+        <input id="new-mem-fact" type="text" placeholder="手动新增一条本会话长期记忆（自动过六大隐私硬拦截）" />
+        <input id="new-mem-imp" type="number" min="1" max="5" value="4" style="max-width:70px;" />
+        <button class="btn btn-primary fit" onclick="addEpisodicMemory()">新增记忆</button>
+      </div>
+
+      <table>
+        <thead><tr><th>ID</th><th>归属</th><th>分类</th><th>重要度</th><th>记忆内容</th><th>向量</th><th>操作</th></tr></thead>
+        <tbody id="mem-list-body"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>
+        <span>本会话定时提醒（reminders · 每会话独立分库，上限 20 条）</span>
+        <button class="btn btn-sm" onclick="loadSessionMemory()">刷新</button>
+      </h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>创建者</th><th>提醒内容</th><th>触发时间（北京时间）</th><th>周期</th><th>操作</th></tr></thead>
+          <tbody id="mem-reminders-body"><tr><td colspan="6" class="muted">本会话暂无启用中的定时提醒</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>影子模式回复记录（shadow_replies · 仅本会话独立库，只存不发）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>时间</th><th>模式</th><th>模型</th><th>本来要发的内容</th><th>理由</th></tr></thead>
+          <tbody id="mem-shadow-body"><tr><td colspan="5" class="muted">本会话暂无影子回复记录</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Tab 3: 人设与参数 ==================== -->
+  <section id="tab-config" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3>
+          <span>会话调优参数（config/sessions.yaml · 即时热重载）</span>
+          <button class="btn btn-primary btn-sm" onclick="saveSessionConfig()">保存并热重载</button>
+        </h3>
+        <div class="session-pills" id="cfg-session-pills">
+          <button class="pill-btn active" data-sid="couple">情侣群 (couple)</button>
+          <button class="pill-btn" data-sid="family">家庭群 (family)</button>
+          <button class="pill-btn" data-sid="private">私人对话 (private)</button>
+          <button class="pill-btn" data-sid="test">测试群 (test)</button>
+        </div>
+        <div class="form-grid">
+          <div><label class="field-label">会话名称</label><input id="cfg-display-name" type="text" /></div>
+          <div>
+            <label class="field-label">发送模式 (outbound)</label>
+            <select id="cfg-outbound">
+              <option value="off">off（只记录不调模型）</option>
+              <option value="shadow">shadow（影子模式只存不发）</option>
+              <option value="on">on（正常发送）</option>
+            </select>
+          </div>
+          <div><label class="field-label">绑定微信 threadId</label><input id="cfg-thread-id" type="text" placeholder="demo_group_001 或对方会话 ID" /></div>
+          <div>
+            <label class="field-label">人设文件 (persona_file)</label>
+            <select id="cfg-persona-file">
+              <option value="prompts/presets/couple.example.md">prompts/presets/couple.example.md</option>
+              <option value="prompts/presets/family.example.md">prompts/presets/family.example.md</option>
+              <option value="prompts/presets/friends.example.md">prompts/presets/friends.example.md</option>
+              <option value="prompts/presets/private.example.md">prompts/presets/private.example.md</option>
+            </select>
+          </div>
+          <div><label class="field-label">机器人别名（逗号分隔）</label><input id="cfg-aliases" type="text" placeholder="WeSeek,小助" /></div>
+          <div><label class="field-label">防抖等待 (秒)</label><input id="cfg-debounce" type="number" step="0.1" /></div>
+          <div><label class="field-label">@AI 防抖 (秒)</label><input id="cfg-mention-debounce" type="number" step="0.1" /></div>
+          <div><label class="field-label">最长累计等待 (秒)</label><input id="cfg-max-wait" type="number" step="0.5" /></div>
+          <div><label class="field-label">主动插话冷却 (秒)</label><input id="cfg-cooldown" type="number" step="1" /></div>
+          <div><label class="field-label">表情包触发概率 (0~1)</label><input id="cfg-sticker-prob" type="number" step="0.05" min="0" max="1" /></div>
+          <div><label class="field-label">闲聊最大拆句数 (1~5)</label><input id="cfg-max-chunks" type="number" min="1" max="5" /></div>
+          <div><label class="field-label">L1 上下文条数</label><input id="cfg-l1-limit" type="number" min="10" max="100" /></div>
+          <div><label class="field-label">版本作废阈值 delta</label><input id="cfg-abort-delta" type="number" min="1" /></div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <label class="fit"><input id="cfg-enabled" type="checkbox" /> 启用本会话</label>
+          <label class="fit"><input id="cfg-sticker-enabled" type="checkbox" /> 启用斗图</label>
+          <label class="fit"><input id="cfg-web-search" type="checkbox" /> 允许联网</label>
+          <label class="fit"><input id="cfg-pro-esc" type="checkbox" /> 允许升 Pro</label>
+          <label class="fit"><input id="cfg-split-chat" type="checkbox" /> 闲聊分句</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>
+          <span>Prompt 模板热编辑（prompts/*.md）</span>
+          <button class="btn btn-primary btn-sm" onclick="savePromptFile()">保存 Prompt</button>
+        </h3>
+        <div class="row" style="margin-bottom:8px;">
+          <select id="prompt-select" onchange="onPromptSelectChange()"></select>
+          <span id="prompt-char-count" class="badge fit">0 字</span>
+        </div>
+        <textarea id="prompt-editor" style="min-height:360px;" class="mono"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Tab 4: 表情包库 ==================== -->
+  <section id="tab-stickers" class="tab-panel">
+    <div class="session-pills" id="stk-session-pills">
+      <button class="pill-btn active" data-sid="couple">情侣群 (couple)</button>
+      <button class="pill-btn" data-sid="family">家庭群 (family)</button>
+      <button class="pill-btn" data-sid="private">私人对话 (private)</button>
+      <button class="pill-btn" data-sid="test">测试群 (test)</button>
+      <span id="stk-dir-label" class="badge badge-info mono">data/sessions/couple/stickers/</span>
+    </div>
+
+    <div class="card">
+      <h3>上传本会话专属表情包（JPEG / PNG / GIF / WebP，物理隔离）</h3>
+      <div class="row">
+        <input id="stk-file" type="file" accept="image/jpeg,image/png,image/gif,image/webp" />
+        <input id="stk-tags" type="text" placeholder="情绪标签（逗号分隔，如：吃瓜,损友,笑死）" />
+        <input id="stk-desc" type="text" placeholder="简短备注（可选）" />
+        <button class="btn btn-primary fit" onclick="uploadSticker()">上传入库</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span>当前会话表情包列表（<span id="stk-count">0</span> 张）</span></h3>
+      <div id="stk-grid" class="sticker-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== Tab 5: 模拟群聊沙盒 ==================== -->
+  <section id="tab-sandbox" class="tab-panel">
+    <div class="session-pills" id="sb-session-pills">
+      <button class="pill-btn active" data-sid="couple">情侣群 (couple)</button>
+      <button class="pill-btn" data-sid="family">家庭群 (family)</button>
+      <button class="pill-btn" data-sid="private">私人对话 (private)</button>
+      <button class="pill-btn" data-sid="test">测试群 (test)</button>
+      <button class="btn btn-sm" style="margin-left:auto;" onclick="clearSandbox()">清空沙盒气泡</button>
+    </div>
+
+    <div class="sandbox-layout">
+      <div class="card" style="padding:12px;">
+        <div id="sb-chat-window" class="chat-window"></div>
+
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <div class="row">
+            <select id="sb-speaker-preset" onchange="onSpeakerPresetChange()" style="flex:1 1 130px;min-width:110px;"></select>
+            <input id="sb-sender-id" type="text" placeholder="sender_id" style="flex:1 1 100px;min-width:95px;" />
+            <input id="sb-sender-name" type="text" placeholder="发言人昵称" style="flex:1 1 100px;min-width:95px;" />
+            <label class="fit" style="font-size:13px;cursor:pointer;white-space:nowrap;">
+              <input id="sb-is-mentioned" type="checkbox" /> 勾选 @AI
+            </label>
+          </div>
+          <div class="row">
+            <input id="sb-file" type="file" accept="image/jpeg,image/png,image/gif,image/webp" style="flex:1 1 220px;" />
+          </div>
+          <div class="row">
+            <input id="sb-text" type="text" placeholder="输入模拟微信消息（回车发送；支持 @小助 查/改/删我的记忆）" onkeydown="if(event.key==='Enter'){sendSandboxMessage();}" />
+            <button id="sb-send-btn" class="btn btn-primary fit" onclick="sendSandboxMessage()">发送</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>本轮调试摘要（路由 / 模型 / 记忆命中）</h3>
+        <div id="sb-worker-stats" class="muted" style="margin-bottom:8px;">等待消息...</div>
+        <details open>
+          <summary style="cursor:pointer;font-size:13px;font-weight:600;">展开 / 收起调试 JSON</summary>
+          <pre id="sb-debug-json" class="debug-json">{}</pre>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+function normalizeAdminToken(raw) {
+  let t = String(raw || "").trim();
+  if (t.startsWith("ADMIN_TOKEN=")) {
+    t = t.slice("ADMIN_TOKEN=".length).trim();
+  }
+  t = t.replace(/^["']|["']$/g, "").trim();
+  if (!t || !/^[\x21-\x7E]+$/.test(t)) {
+    return "";
+  }
+  return t;
+}
+
+const _initialToken = normalizeAdminToken(localStorage.getItem("wx_admin_token") || "");
+if (!_initialToken) {
+  localStorage.removeItem("wx_admin_token");
+}
+
+const STATE = {
+  tab: "overview",
+  token: _initialToken,
+  memSid: "couple",
+  cfgSid: "couple",
+  stkSid: "couple",
+  sbSid: "couple",
+  promptsCache: {},
+  sessionsCfgCache: {},
+  sbAfterId: { couple: 0, family: 0, private: 0, test: 0 },
+  sbRenderedIds: { couple: new Set(), family: new Set(), private: new Set(), test: new Set() },
+  sbPollTimer: null,
+};
+
+const SPEAKER_PRESETS = {
+  couple: [
+    { id: "wx_xiaomei", name: "小美（对象）" },
+    { id: "wx_azhe", name: "阿哲（我）" },
+    { id: "custom", name: "自定义发言人..." },
+  ],
+  family: [
+    { id: "wx_aunt", name: "大姨" },
+    { id: "wx_mom", name: "妈妈" },
+    { id: "wx_dad", name: "爸爸" },
+    { id: "wx_me", name: "我" },
+    { id: "custom", name: "自定义发言人..." },
+  ],
+  private: [
+    { id: "wx_me", name: "我" },
+    { id: "custom", name: "自定义发言人..." },
+  ],
+  test: [
+    { id: "wx_me", name: "测试甲（我）" },
+    { id: "custom", name: "自定义发言人..." },
+  ],
+};
+
+function toast(msg, isErr = false) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.background = isErr ? "#991b1b" : "#0f172a";
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function fmtTime(ts) {
+  if (!ts) return "--";
+  const d = new Date(ts * 1000);
+  return d.toLocaleTimeString("zh-CN", { hour12: false });
+}
+
+const _AUTH_BLOB_URLS = new Set();
+
+function revokeTrackedBlobUrls() {
+  for (const u of _AUTH_BLOB_URLS) {
+    URL.revokeObjectURL(u);
+  }
+  _AUTH_BLOB_URLS.clear();
+}
+
+async function hydrateAuthImages(container) {
+  if (!container) return;
+  const imgs = container.querySelectorAll("img[data-auth-src]");
+  for (const img of imgs) {
+    const url = img.getAttribute("data-auth-src");
+    if (!url) continue;
+    img.removeAttribute("data-auth-src");
+    try {
+      const headers = {};
+      if (STATE.token) headers["X-Admin-Token"] = STATE.token;
+      const res = await fetch(url, { headers });
+      if (!res.ok) continue;
+      const blob = await res.blob();
+      const objUrl = URL.createObjectURL(blob);
+      _AUTH_BLOB_URLS.add(objUrl);
+      img.src = objUrl;
+    } catch (_err) {
+      // ignore failed preview
+    }
+  }
+}
+
+async function api(path, opts = {}) {
+  const headers = Object.assign({}, opts.headers || {});
+  const cleanTok = normalizeAdminToken(STATE.token);
+  if (STATE.token && !cleanTok) {
+    STATE.token = "";
+    localStorage.removeItem("wx_admin_token");
+    document.getElementById("auth-box").style.display = "block";
+    throw new Error("Token 含非法字符，已自动清除，请重新粘贴");
+  }
+  if (cleanTok) headers["X-Admin-Token"] = cleanTok;
+  const res = await fetch(path, Object.assign({}, opts, { headers }));
+  if (res.status === 401) {
+    STATE.token = "";
+    localStorage.removeItem("wx_admin_token");
+    document.getElementById("auth-box").style.display = "block";
+    throw new Error("需要有效的 ADMIN_TOKEN");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.detail || `HTTP ${res.status}`);
+  }
+  return data;
+}
+
+function saveAdminToken() {
+  const raw = document.getElementById("admin-token-input").value;
+  const clean = normalizeAdminToken(raw);
+  if (!clean) {
+    toast("Token 格式不对：请只粘贴纯英文数字（不要含中文或空格）", true);
+    document.getElementById("auth-box").style.display = "block";
+    return;
+  }
+  STATE.token = clean;
+  localStorage.setItem("wx_admin_token", clean);
+  document.getElementById("admin-token-input").value = "";
+  document.getElementById("auth-box").style.display = "none";
+  refreshCurrentTab();
+}
+
+// ---------- Tab & Session Pill Switching ----------
+document.getElementById("main-nav").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-tab]");
+  if (!btn) return;
+  switchTab(btn.dataset.tab);
+});
+
+function switchTab(tab) {
+  STATE.tab = tab;
+  document.querySelectorAll("#main-nav button").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === tab);
+  });
+  document.querySelectorAll(".tab-panel").forEach((p) => {
+    p.classList.toggle("active", p.id === `tab-${tab}`);
+  });
+  if (tab === "sandbox") startSandboxPolling();
+  else stopSandboxPolling();
+  refreshCurrentTab();
+}
+
+function bindSessionPills(containerId, onSelect) {
+  document.getElementById(containerId).addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-sid]");
+    if (!btn) return;
+    document.querySelectorAll(`#${containerId} button[data-sid]`).forEach((b) => {
+      b.classList.toggle("active", b === btn);
+    });
+    onSelect(btn.dataset.sid);
+  });
+}
+
+function refreshCurrentTab() {
+  if (STATE.tab === "overview") loadOverview();
+  else if (STATE.tab === "memory") loadSessionMemory();
+  else if (STATE.tab === "config") loadConfigAndPrompts();
+  else if (STATE.tab === "stickers") loadStickers();
+  else if (STATE.tab === "sandbox") pollSandbox(true);
+}
+
+// ---------- Tab 1: Overview ----------
+async function loadOverview() {
+  try {
+    const data = await api("/api/admin/overview");
+    const b = data.budget;
+    document.getElementById("ov-date").textContent = b.date_str;
+    document.getElementById("ov-spent").textContent = b.effective_cny.toFixed(4);
+    document.getElementById("ov-monthly").textContent = b.monthly_spent_cny.toFixed(4);
+    document.getElementById("ov-soft").textContent = b.soft_limit_cny.toFixed(2);
+    document.getElementById("ov-hard").textContent = b.hard_limit_cny.toFixed(2);
+
+    const pct = Math.min(100, (b.effective_cny / b.hard_limit_cny) * 100);
+    const softPct = Math.min(100, (b.soft_limit_cny / b.hard_limit_cny) * 100);
+    const bar = document.getElementById("ov-progress-bar");
+    bar.style.width = `${pct.toFixed(1)}%`;
+    bar.className = "progress-bar" + (b.hard_limited ? " danger" : b.soft_limited ? " warn" : "");
+    document.getElementById("ov-soft-mark").style.left = `${softPct.toFixed(1)}%`;
+
+    const badgeText = b.hard_limited
+      ? '<span class="badge badge-danger">硬限熔断中（已停调用）</span>'
+      : b.soft_limited
+      ? '<span class="badge badge-warn">软限降级中（仅@ + Flash）</span>'
+      : '<span class="badge badge-ok">预算正常</span>';
+    document.getElementById("ov-budget-badges").innerHTML = badgeText;
+
+    const adp = data.adapter;
+    const adpEl = document.getElementById("ov-adapter");
+    adpEl.textContent = `${adp.adapter} (${adp.ok ? "运行中" : "异常"})`;
+    adpEl.className = `badge ${adp.ok ? "badge-ok" : "badge-danger"}`;
+
+    const ob = data.outbound || { global_mode: "off", emergency_mute: false };
+    const obEl = document.getElementById("ov-outbound");
+    if (ob.emergency_mute) {
+      obEl.textContent = "🚨 紧急停嘴生效中（强制 off，重启保持）";
+      obEl.className = "badge badge-danger";
+      document.getElementById("btn-emergency-resume").style.display = "inline-block";
+    } else {
+      obEl.textContent = `全局 OUTBOUND_MODE = ${ob.global_mode}`;
+      obEl.className = `badge ${ob.global_mode === "on" ? "badge-ok" : ob.global_mode === "shadow" ? "badge-info" : "badge-warn"}`;
+      document.getElementById("btn-emergency-resume").style.display = "none";
+    }
+
+    const emb = data.embedding;
+    const embEl = document.getElementById("ov-embedding");
+    if (!emb.configured) {
+      embEl.textContent = "未配置 Key（纯 FTS5 + LIKE 降级）";
+      embEl.className = "badge badge-warn";
+    } else if (emb.last_error) {
+      embEl.textContent = `降级中（${emb.last_error.slice(0, 30)}）`;
+      embEl.className = "badge badge-warn";
+    } else {
+      embEl.textContent = `${emb.model} 就绪`;
+      embEl.className = "badge badge-ok";
+    }
+
+    document.getElementById("ov-alert-mode").textContent = data.alerts.webhook_configured
+      ? "Web 置顶 + system_events + Webhook"
+      : "Web 置顶 + system_events（静默无外推）";
+
+    // Pinned Alerts
+    const pinnedArea = document.getElementById("pinned-alerts-area");
+    if (data.alerts.pinned.length > 0) {
+      pinnedArea.innerHTML = data.alerts.pinned
+        .slice(0, 3)
+        .map((ev) => {
+          const isWarn = ev.event_type === "budget_soft_limit" || ev.event_type === "embedding_degraded";
+          return `<div class="alert-banner ${isWarn ? "warn" : ""}">
+            <strong>[置顶告警 · ${escapeHtml(ev.event_type)}]</strong>
+            <span class="muted" style="margin-left:6px;">${fmtTime(ev.created_at)}</span>
+            <div style="margin-top:4px;">${escapeHtml(ev.detail)}</div>
+          </div>`;
+        })
+        .join("");
+    } else {
+      pinnedArea.innerHTML = "";
+    }
+
+    // Workers
+    document.getElementById("ov-workers").innerHTML = Object.entries(data.workers)
+      .map(([sid, info]) => `<div class="card" style="margin:0;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong>${escapeHtml(info.display_name)} <span class="mono">(${sid})</span></strong>
+          <div style="display:flex;gap:4px;">
+            <span class="badge ${info.effective_outbound === "on" ? "badge-ok" : info.effective_outbound === "shadow" ? "badge-info" : "badge-warn"}">发送:${escapeHtml(info.effective_outbound || "off")}</span>
+            <span class="badge ${info.enabled ? "badge-ok" : "badge-warn"}">${info.enabled ? "启用" : "停用"}</span>
+          </div>
+        </div>
+        <div class="muted">入队 ${info.stats.enqueued} · 回复 ${info.stats.replies_sent} · 影子 ${info.stats.shadow_replies_recorded || 0} · 作废 ${info.stats.aborted_stale_replies} · 撤回 ${info.stats.revokes_handled}</div>
+        ${info.wechat_thread_id ? `<div class="mono muted" style="margin-top:4px;">绑定: ${escapeHtml(info.wechat_thread_id)}</div>` : ""}
+      </div>`)
+      .join("");
+
+    // Unbound threads (R2-9 / P1-20)
+    const ubList = data.unbound_threads || [];
+    const ubBody = document.getElementById("ov-unbound-body");
+    ubBody.innerHTML = ubList.length
+      ? ubList
+          .map((u, idx) => {
+            const opts = u.thread_type === "group"
+              ? '<option value="test">test (测试群)</option><option value="couple">couple (情侣群)</option><option value="family">family (家庭群)</option>'
+              : '<option value="private">private (私人对话)</option>';
+            return `<tr>
+              <td class="mono">${escapeHtml(u.thread_id)}</td>
+              <td>${escapeHtml(u.display_name || "(未知)")}</td>
+              <td><span class="badge">${u.thread_type === "group" ? "群聊" : "私聊"}</span></td>
+              <td class="mono">${fmtTime(u.first_seen_at)}</td>
+              <td>${u.message_count}</td>
+              <td>
+                <div class="row fit">
+                  <select id="ub-sel-${idx}" style="width:auto;">${opts}</select>
+                  <button class="btn btn-sm btn-primary" data-action="bind-unbound" data-tid="${escapeHtml(u.thread_id)}" data-name="${escapeHtml(u.display_name || u.thread_id)}" data-idx="${idx}">绑定</button>
+                </div>
+              </td>
+            </tr>`;
+          })
+          .join("")
+      : '<tr><td colspan="6" class="muted">暂无未绑定会话</td></tr>';
+
+    // Breakdown
+    const bdBody = document.getElementById("ov-breakdown-body");
+    bdBody.innerHTML = b.daily_breakdown.length
+      ? b.daily_breakdown
+          .map((r) => `<tr>
+            <td class="mono">${escapeHtml(r.session_id)}</td>
+            <td class="mono">${escapeHtml(r.provider)}</td>
+            <td>${r.calls}</td>
+            <td>${r.prompt_tokens} / ${r.cache_hit_tokens}</td>
+            <td>${r.completion_tokens}</td>
+            <td>¥${Number(r.cost_cny).toFixed(5)}</td>
+          </tr>`)
+          .join("")
+      : '<tr><td colspan="6" class="muted">今日暂无调用记录</td></tr>';
+
+    // Events
+    const evBody = document.getElementById("ov-events-body");
+    evBody.innerHTML = data.alerts.recent.length
+      ? data.alerts.recent
+          .map((ev) => `<tr>
+            <td class="mono">${fmtTime(ev.created_at)}</td>
+            <td><span class="badge">${escapeHtml(ev.event_type)}</span></td>
+            <td class="wrap-cell">${escapeHtml(ev.detail)}</td>
+          </tr>`)
+          .join("")
+      : '<tr><td colspan="3" class="muted">暂无系统事件</td></tr>';
+  } catch (err) {
+    toast(`加载总览失败: ${err.message}`, true);
+  }
+}
+
+async function bindUnboundThread(btn) {
+  const tid = btn.getAttribute("data-tid");
+  const name = btn.getAttribute("data-name");
+  const idx = btn.getAttribute("data-idx");
+  const sid = document.getElementById(`ub-sel-${idx}`).value;
+  if (!confirm(`绑定后，这个群会用到该会话已有的全部记忆。\n\n确定将 ${name} (${tid}) 绑定到 ${sid} 吗？`)) {
+    return;
+  }
+  try {
+    await api(`/api/admin/sessions/${encodeURIComponent(sid)}/bind-thread`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ thread_id: tid }),
+    });
+    toast(`已绑定 ${tid} -> ${sid} 并热重载`);
+    loadOverview();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function triggerEmergencyMute() {
+  if (!confirm("确定立即触发「紧急停嘴」吗？\n\n所有会话将立即强制只收不发，重启后依然保持停嘴直到手动解除。")) {
+    return;
+  }
+  try {
+    await api("/api/admin/outbound/emergency-mute", { method: "POST" });
+    toast("已触发紧急停嘴：所有会话强制只收不发（重启后依然生效）");
+    loadOverview();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function releaseEmergencyMute() {
+  if (!confirm("确定解除「紧急停嘴」吗？\n\n解除后将按全局 OUTBOUND_MODE 与各会话 outbound 两级配置恢复生效。")) {
+    return;
+  }
+  try {
+    await api("/api/admin/outbound/resume", { method: "POST" });
+    toast("已解除紧急停嘴，恢复按两级开关配置生效");
+    loadOverview();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function triggerTestAlert() {
+  try {
+    await api("/api/admin/alerts/test", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        event_type: "system_error",
+        detail: "管理后台手动测试告警：确认已写入 system_events 并置顶显示。",
+      }),
+    });
+    toast("已写入测试告警");
+    loadOverview();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+// ---------- Tab 2: Memory Management ----------
+async function loadSessionMemory() {
+  const sid = STATE.memSid;
+  document.getElementById("mem-db-label").textContent = `data/sessions/${sid}/memory.db`;
+  const q = document.getElementById("mem-search-q").value.trim();
+  const cat = document.getElementById("mem-filter-cat").value;
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (cat) params.set("category", cat);
+
+  try {
+    const data = await api(`/api/admin/sessions/${sid}/memory?${params.toString()}`);
+    document.getElementById("mem-style-summary").value = data.group_profile.style_summary || "";
+    document.getElementById("mem-slang").value = data.group_profile.slang_and_memes || "";
+    document.getElementById("mem-l2-preview").textContent = data.l2_preview || "（暂无 L2 档案）";
+    document.getElementById("mem-l2-len").textContent = (data.l2_preview || "").length;
+    document.getElementById("mem-l2-max").textContent = data.l2_max_chars;
+
+    const draft = data.group_profile.pending_review_draft || "";
+    const draftEl = document.getElementById("mem-review-draft");
+    draftEl.textContent = draft || "暂无待审核草稿（每周日 03:10 自动生成，也可点右上角手动触发）";
+    draftEl.style.color = draft ? "#111827" : "";
+
+    document.getElementById("mem-cards-body").innerHTML = data.member_cards.length
+      ? data.member_cards
+          .map((c) => `<tr>
+            <td><strong>${escapeHtml(c.display_name)}</strong><div class="mono muted">${escapeHtml(c.sender_id)}</div></td>
+            <td>${escapeHtml(c.addressing || "-")}<div class="muted">${escapeHtml(c.role_tag || "")}</div></td>
+            <td>${escapeHtml(c.summary || "-")}</td>
+            <td><button class="btn btn-danger btn-sm" data-action="delete-member-card" data-sender-id="${escapeHtml(c.sender_id)}" data-display-name="${escapeHtml(c.display_name)}">删除</button></td>
+          </tr>`)
+          .join("")
+      : '<tr><td colspan="4" class="muted">本会话暂无成员卡片</td></tr>';
+
+    document.getElementById("mem-search-mode").textContent = data.search_mode;
+    document.getElementById("mem-list-body").innerHTML = data.episodic_memories.length
+      ? data.episodic_memories
+          .map((m) => `<tr>
+            <td class="mono">${m.id}</td>
+            <td class="mono">${escapeHtml(m.owner_sender_id || "群共享")}</td>
+            <td><span class="badge">${escapeHtml(m.category)}</span></td>
+            <td>${m.importance}</td>
+            <td>${escapeHtml(m.fact)}</td>
+            <td>${m.has_embedding ? '<span class="badge badge-ok">有</span>' : '<span class="badge">无</span>'}</td>
+            <td><button class="btn btn-danger btn-sm" data-action="hard-delete-memory" data-mem-id="${m.id}" data-fact="${escapeHtml(m.fact)}">物理硬删</button></td>
+          </tr>`)
+          .join("")
+      : '<tr><td colspan="7" class="muted">本会话暂无匹配记忆</td></tr>';
+
+    const remData = await api(`/api/admin/sessions/${sid}/reminders`);
+    const rList = remData.reminders || [];
+    document.getElementById("mem-reminders-body").innerHTML = rList.length
+      ? rList
+          .map((r) => `<tr>
+            <td class="mono">#${r.id}</td>
+            <td><strong>${escapeHtml(r.creator_name || "-")}</strong><div class="mono muted">${escapeHtml(r.creator_sender_id || "")}</div></td>
+            <td class="wrap-cell">${escapeHtml(r.content || "")}</td>
+            <td class="mono">${escapeHtml(r.next_run_label || fmtTime(r.next_run_at))}</td>
+            <td><span class="badge">${escapeHtml(r.recurrence_rule || "once")}</span></td>
+            <td><button class="btn btn-danger btn-sm" data-action="delete-reminder" data-reminder-id="${r.id}" data-content="${escapeHtml(r.content || "")}">删除</button></td>
+          </tr>`)
+          .join("")
+      : '<tr><td colspan="6" class="muted">本会话暂无启用中的定时提醒</td></tr>';
+
+    const shadowData = await api(`/api/admin/sessions/${sid}/shadow-replies?limit=20`);
+    const sList = shadowData.shadow_replies || [];
+    document.getElementById("mem-shadow-body").innerHTML = sList.length
+      ? sList
+          .map((sr) => `<tr>
+            <td class="mono">${fmtTime(sr.created_at)}</td>
+            <td><span class="badge">${escapeHtml(sr.mode)}</span></td>
+            <td class="mono">${escapeHtml(sr.used_model || "-")}</td>
+            <td class="wrap-cell">${escapeHtml((sr.chunks || []).join(" ||| "))}${sr.sticker_path ? " [表情包]" : ""}</td>
+            <td class="wrap-cell muted">${escapeHtml(sr.reason || "")}</td>
+          </tr>`)
+          .join("")
+      : '<tr><td colspan="5" class="muted">本会话暂无影子回复记录</td></tr>';
+  } catch (err) {
+    toast(`加载记忆失败: ${err.message}`, true);
+  }
+}
+
+async function saveGroupProfile() {
+  try {
+    await api(`/api/admin/sessions/${STATE.memSid}/profile`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        style_summary: document.getElementById("mem-style-summary").value,
+        slang_and_memes: document.getElementById("mem-slang").value,
+      }),
+    });
+    toast("已保存 L2 会话档案");
+    loadSessionMemory();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function saveMemberCard() {
+  try {
+    await api(`/api/admin/sessions/${STATE.memSid}/member-cards`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sender_id: document.getElementById("mc-sender-id").value.trim(),
+        display_name: document.getElementById("mc-display-name").value.trim(),
+        addressing: document.getElementById("mc-addressing").value.trim(),
+        role_tag: document.getElementById("mc-role-tag").value.trim(),
+        summary: document.getElementById("mc-summary").value.trim(),
+      }),
+    });
+    toast("成员卡片已保存");
+    ["mc-sender-id", "mc-display-name", "mc-addressing", "mc-role-tag", "mc-summary"].forEach(
+      (id) => (document.getElementById(id).value = "")
+    );
+    loadSessionMemory();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function deleteMemberCard(senderId, displayName = "") {
+  const label = displayName ? `${displayName} (${senderId})` : senderId;
+  if (!confirm(`确定删除成员卡片「${label}」吗？\n删除后称呼与画像将被移除。`)) {
+    return;
+  }
+  try {
+    await api(`/api/admin/sessions/${STATE.memSid}/member-cards/${encodeURIComponent(senderId)}`, {
+      method: "DELETE",
+    });
+    toast("已删除成员卡片");
+    loadSessionMemory();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function addEpisodicMemory() {
+  const fact = document.getElementById("new-mem-fact").value.trim();
+  if (!fact) return toast("请输入记忆内容", true);
+  try {
+    await api(`/api/admin/sessions/${STATE.memSid}/memories`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        owner_sender_id: document.getElementById("new-mem-owner").value.trim() || null,
+        category: document.getElementById("new-mem-cat").value,
+        fact,
+        importance: Number(document.getElementById("new-mem-imp").value || 3),
+      }),
+    });
+    document.getElementById("new-mem-fact").value = "";
+    toast("已写入本会话记忆库");
+    loadSessionMemory();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function deleteReminder(id, content = "") {
+  const preview = content ? `\n\n内容：${content.slice(0, 80)}` : "";
+  if (!confirm(`确定删除定时提醒 #${id} 吗？删除后将不再推送。${preview}`)) {
+    return;
+  }
+  try {
+    await api(`/api/admin/sessions/${STATE.memSid}/reminders/${id}`, { method: "DELETE" });
+    toast(`已删除定时提醒 #${id}`);
+    loadSessionMemory();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function hardDeleteMemory(id, fact = "") {
+  const preview = fact ? `\n\n内容：${fact.slice(0, 80)}` : "";
+  if (!confirm(`确定物理硬删除记忆 #${id} 吗？删除后无法恢复。${preview}`)) {
+    return;
+  }
+  try {
+    await api(`/api/admin/sessions/${STATE.memSid}/memories/${id}`, { method: "DELETE" });
+    toast(`已物理硬删除记忆 #${id}（FTS5 已同步清除）`);
+    loadSessionMemory();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function approveReview() {
+  try {
+    await api(`/api/admin/sessions/${STATE.memSid}/review/approve`, { method: "POST" });
+    toast("已批准微调草稿并合入 style_summary");
+    loadSessionMemory();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function rejectReview() {
+  if (!confirm(`确定驳回并清空 ${STATE.memSid} 的待审核每周草稿吗？`)) {
+    return;
+  }
+  try {
+    await api(`/api/admin/sessions/${STATE.memSid}/review/reject`, { method: "POST" });
+    toast("已驳回并清空待审草稿");
+    loadSessionMemory();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function triggerWeeklyReview() {
+  toast("正在调用 Flash 生成 <=150 字复盘草稿...");
+  try {
+    await api(`/api/admin/sessions/${STATE.memSid}/review/trigger`, { method: "POST" });
+    toast("复盘草稿已生成，等待批准");
+    loadSessionMemory();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+// ---------- Tab 3: Config & Prompts ----------
+async function loadConfigAndPrompts() {
+  try {
+    const [cfgData, promptData] = await Promise.all([
+      api("/api/admin/config/sessions"),
+      api("/api/admin/prompts"),
+    ]);
+    STATE.sessionsCfgCache = cfgData.sessions;
+    fillSessionConfigForm(STATE.cfgSid);
+
+    STATE.promptsCache = {};
+    const sel = document.getElementById("prompt-select");
+    const prev = sel.value || "couple.example.md";
+    sel.innerHTML = "";
+    promptData.prompts.forEach((p) => {
+      STATE.promptsCache[p.filename] = p.content;
+      const opt = document.createElement("option");
+      opt.value = p.filename;
+      opt.textContent = `${p.filename} (${p.length} 字)`;
+      sel.appendChild(opt);
+    });
+    sel.value = STATE.promptsCache[prev] ? prev : promptData.prompts[0].filename;
+    onPromptSelectChange();
+  } catch (err) {
+    toast(`加载配置失败: ${err.message}`, true);
+  }
+}
+
+function fillSessionConfigForm(sid) {
+  const c = STATE.sessionsCfgCache[sid];
+  if (!c) return;
+  document.getElementById("cfg-display-name").value = c.display_name || "";
+  document.getElementById("cfg-outbound").value = c.outbound || "off";
+  document.getElementById("cfg-thread-id").value = c.wechat_thread_id || "";
+  document.getElementById("cfg-persona-file").value = c.persona_file || "prompts/presets/couple.example.md";
+  document.getElementById("cfg-aliases").value = (c.bot_aliases || []).join(",");
+  document.getElementById("cfg-debounce").value = c.debounce_sec;
+  document.getElementById("cfg-mention-debounce").value = c.mention_debounce_sec;
+  document.getElementById("cfg-max-wait").value = c.max_wait_sec;
+  document.getElementById("cfg-cooldown").value = c.cooldown_sec;
+  document.getElementById("cfg-sticker-prob").value = c.sticker_probability;
+  document.getElementById("cfg-max-chunks").value = c.split_max_chunks;
+  document.getElementById("cfg-l1-limit").value = c.l1_context_limit;
+  document.getElementById("cfg-abort-delta").value = c.version_check_chat_abort_delta;
+  document.getElementById("cfg-enabled").checked = !!c.enabled;
+  document.getElementById("cfg-sticker-enabled").checked = !!c.sticker_enabled;
+  document.getElementById("cfg-web-search").checked = !!c.web_search_enabled;
+  document.getElementById("cfg-pro-esc").checked = !!c.pro_escalation_enabled;
+  document.getElementById("cfg-split-chat").checked = !!c.split_chat_messages;
+}
+
+async function saveSessionConfig() {
+  const prev = STATE.sessionsCfgCache[STATE.cfgSid] || {};
+  const aliases = document
+    .getElementById("cfg-aliases")
+    .value.split(/[,，]/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+  const payload = {
+    display_name: document.getElementById("cfg-display-name").value.trim(),
+    outbound: document.getElementById("cfg-outbound").value,
+    wechat_thread_id: document.getElementById("cfg-thread-id").value.trim(),
+    persona_file: document.getElementById("cfg-persona-file").value,
+    bot_aliases: aliases,
+    debounce_sec: Number(document.getElementById("cfg-debounce").value),
+    mention_debounce_sec: Number(document.getElementById("cfg-mention-debounce").value),
+    max_wait_sec: Number(document.getElementById("cfg-max-wait").value),
+    cooldown_sec: Number(document.getElementById("cfg-cooldown").value),
+    sticker_probability: Number(document.getElementById("cfg-sticker-prob").value),
+    split_max_chunks: Number(document.getElementById("cfg-max-chunks").value),
+    l1_context_limit: Number(document.getElementById("cfg-l1-limit").value),
+    version_check_chat_abort_delta: Number(document.getElementById("cfg-abort-delta").value),
+    enabled: document.getElementById("cfg-enabled").checked,
+    sticker_enabled: document.getElementById("cfg-sticker-enabled").checked,
+    web_search_enabled: document.getElementById("cfg-web-search").checked,
+    pro_escalation_enabled: document.getElementById("cfg-pro-esc").checked,
+    split_chat_messages: document.getElementById("cfg-split-chat").checked,
+  };
+  const warnings = [];
+  const prevOutbound = prev.outbound || "off";
+  if (payload.outbound !== prevOutbound) {
+    warnings.push(`发送模式：${prevOutbound} → ${payload.outbound}`);
+  }
+  const prevTid = (prev.wechat_thread_id || "").trim();
+  if (payload.wechat_thread_id !== prevTid) {
+    if (!payload.wechat_thread_id && prevTid) {
+      warnings.push(`解绑微信会话：清空原绑定 ${prevTid}`);
+    } else {
+      warnings.push(`修改绑定会话：${prevTid || "(空)"} → ${payload.wechat_thread_id}`);
+    }
+  }
+  if (warnings.length > 0) {
+    if (!confirm(`确认对会话 [${STATE.cfgSid}] 应用以下敏感改动吗？\n\n- ${warnings.join("\n- ")}`)) {
+      return;
+    }
+  }
+  try {
+    const res = await api(`/api/admin/config/sessions/${STATE.cfgSid}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    STATE.sessionsCfgCache[STATE.cfgSid] = res.config;
+    toast(`已保存并热重载 ${STATE.cfgSid} 参数`);
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+function onPromptSelectChange() {
+  const fname = document.getElementById("prompt-select").value;
+  const content = STATE.promptsCache[fname] || "";
+  document.getElementById("prompt-editor").value = content;
+  document.getElementById("prompt-char-count").textContent = `${content.length} 字`;
+}
+
+document.getElementById("prompt-editor").addEventListener("input", (e) => {
+  document.getElementById("prompt-char-count").textContent = `${e.target.value.length} 字`;
+});
+
+async function savePromptFile() {
+  const fname = document.getElementById("prompt-select").value;
+  const content = document.getElementById("prompt-editor").value;
+  try {
+    const res = await api(`/api/admin/prompts/${encodeURIComponent(fname)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content }),
+    });
+    STATE.promptsCache[fname] = content.trim();
+    toast(`已保存 ${fname}（${res.length} 字，下次对话即热生效）`);
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+// ---------- Tab 4: Stickers ----------
+async function loadStickers() {
+  const sid = STATE.stkSid;
+  document.getElementById("stk-dir-label").textContent = `data/sessions/${sid}/stickers/`;
+  try {
+    const data = await api(`/api/admin/sessions/${sid}/stickers`);
+    document.getElementById("stk-count").textContent = data.stickers.length;
+    const grid = document.getElementById("stk-grid");
+    revokeTrackedBlobUrls();
+    grid.innerHTML = data.stickers.length
+      ? data.stickers
+          .map((s) => `<div class="sticker-card">
+            <img data-auth-src="${escapeHtml(s.preview_url)}" alt="${escapeHtml(s.emotion_tags)}" />
+            <input type="text" id="stk-tag-${s.id}" value="${escapeHtml(s.emotion_tags)}" />
+            <div class="muted">已用 ${s.used_count} 次 · ${escapeHtml(s.description || s.filename)}</div>
+            <div class="row">
+              <button class="btn btn-sm" data-action="update-sticker" data-sticker-id="${s.id}">改标签</button>
+              <button class="btn btn-danger btn-sm" data-action="delete-sticker" data-sticker-id="${s.id}" data-sticker-label="${escapeHtml(s.description || s.filename || s.emotion_tags)}">删除</button>
+            </div>
+          </div>`)
+          .join("")
+      : '<div class="muted">当前会话表情包库为空（与其他会话完全物理隔离）</div>';
+    hydrateAuthImages(grid);
+  } catch (err) {
+    toast(`加载表情包失败: ${err.message}`, true);
+  }
+}
+
+async function uploadSticker() {
+  const fileInput = document.getElementById("stk-file");
+  const tags = document.getElementById("stk-tags").value.trim();
+  const desc = document.getElementById("stk-desc").value.trim();
+  if (!fileInput.files.length) return toast("请选择图片或 GIF 文件", true);
+  if (!tags) return toast("请填写情绪标签（如：吃瓜,损友）", true);
+
+  const fd = new FormData();
+  fd.append("file", fileInput.files[0]);
+  fd.append("emotion_tags", tags);
+  fd.append("description", desc);
+
+  try {
+    await api(`/api/admin/sessions/${STATE.stkSid}/stickers`, { method: "POST", body: fd });
+    fileInput.value = "";
+    document.getElementById("stk-tags").value = "";
+    document.getElementById("stk-desc").value = "";
+    toast("表情包已上传至本会话独立目录");
+    loadStickers();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function updateStickerTags(id) {
+  const tags = document.getElementById(`stk-tag-${id}`).value.trim();
+  try {
+    await api(`/api/admin/sessions/${STATE.stkSid}/stickers/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ emotion_tags: tags }),
+    });
+    toast("情绪标签已更新");
+    loadStickers();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function deleteSticker(id, label = "") {
+  const hint = label ? `「${label}」` : `#${id}`;
+  if (!confirm(`确定删除表情包 ${hint} 吗？删除后将同时移除本地文件。`)) {
+    return;
+  }
+  try {
+    await api(`/api/admin/sessions/${STATE.stkSid}/stickers/${id}`, { method: "DELETE" });
+    toast("已删除表情包");
+    loadStickers();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+// ---------- Tab 5: Mock Sandbox ----------
+function populateSpeakerPresets(sid) {
+  const sel = document.getElementById("sb-speaker-preset");
+  const presets = SPEAKER_PRESETS[sid] || SPEAKER_PRESETS.private;
+  sel.innerHTML = presets
+    .map((p) => `<option value="${p.id}" data-name="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`)
+    .join("");
+  onSpeakerPresetChange();
+}
+
+function onSpeakerPresetChange() {
+  const sel = document.getElementById("sb-speaker-preset");
+  const opt = sel.options[sel.selectedIndex];
+  if (!opt) return;
+  if (opt.value === "custom") {
+    document.getElementById("sb-sender-id").value = "";
+    document.getElementById("sb-sender-name").value = "";
+    document.getElementById("sb-sender-id").focus();
+  } else {
+    document.getElementById("sb-sender-id").value = opt.value;
+    document.getElementById("sb-sender-name").value = opt.dataset.name.replace(/（.*）/, "");
+  }
+}
+
+function renderSandboxEvents(sid, events, reset = false) {
+  const win = document.getElementById("sb-chat-window");
+  if (reset) {
+    win.innerHTML = "";
+    STATE.sbRenderedIds[sid] = new Set();
+  }
+  let appended = false;
+  events.forEach((ev) => {
+    STATE.sbAfterId[sid] = Math.max(STATE.sbAfterId[sid], ev.event_id);
+    if (STATE.sbRenderedIds[sid].has(ev.event_id)) return;
+    STATE.sbRenderedIds[sid].add(ev.event_id);
+    appended = true;
+
+    const row = document.createElement("div");
+    row.className = `msg-row ${ev.role}`;
+    row.dataset.msgId = ev.msg_id;
+
+    if (ev.role === "system") {
+      row.innerHTML = `<div class="bubble">${escapeHtml(ev.text)}</div>`;
+    } else {
+      const revokeBtn =
+        ev.role === "user" && !ev.is_revoked
+          ? `<button class="btn btn-sm" style="padding:1px 6px;font-size:11px;" data-action="revoke-sandbox" data-msg-id="${escapeHtml(ev.msg_id)}" data-sender-id="${escapeHtml(ev.sender_id)}" data-sender-name="${escapeHtml(ev.sender_name)}">撤回</button>`
+          : "";
+      const imgHtml = ev.media_url
+        ? `<img data-auth-src="${escapeHtml(ev.media_url)}" alt="media" />`
+        : "";
+      const textHtml = ev.text && ev.text !== "[表情包]" ? `<div>${escapeHtml(ev.text)}</div>` : "";
+      const mentionTag = ev.is_mentioned ? '<span class="badge badge-info">@AI</span>' : "";
+      row.innerHTML = `
+        <div class="msg-meta">
+          <span>${escapeHtml(ev.sender_name)} (${escapeHtml(ev.sender_id)})</span>
+          ${mentionTag}
+          <span>${fmtTime(ev.timestamp)}</span>
+          ${revokeBtn}
+        </div>
+        <div class="bubble ${ev.is_revoked ? "revoked" : ""}">
+          ${textHtml}
+          ${imgHtml}
+        </div>`;
+    }
+    win.appendChild(row);
+    hydrateAuthImages(row);
+  });
+  if (appended) win.scrollTop = win.scrollHeight;
+}
+
+async function pollSandbox(fullReset = false) {
+  const sid = STATE.sbSid;
+  if (fullReset) {
+    STATE.sbAfterId[sid] = 0;
+  }
+  try {
+    const data = await api(`/api/admin/sandbox/${sid}/timeline?after_id=${STATE.sbAfterId[sid]}`);
+    renderSandboxEvents(sid, data.events, fullReset);
+    const st = data.worker_stats;
+    document.getElementById("sb-worker-stats").textContent =
+      `会话 ${sid} · 入队 ${st.enqueued} · 批次 ${st.batches_processed} · 回复 ${st.replies_sent} · 作废 ${st.aborted_stale_replies} · 撤回 ${st.revokes_handled}`;
+    document.getElementById("sb-debug-json").textContent = JSON.stringify(
+      data.last_debug_trace || { info: "暂无本轮路由调试记录" },
+      null,
+      2
+    );
+  } catch (err) {
+    // 静默轮询不频繁弹错
+  }
+}
+
+function startSandboxPolling() {
+  stopSandboxPolling();
+  STATE.sbPollTimer = setInterval(() => {
+    if (STATE.tab === "sandbox") pollSandbox(false);
+  }, 800);
+}
+
+function stopSandboxPolling() {
+  if (STATE.sbPollTimer) {
+    clearInterval(STATE.sbPollTimer);
+    STATE.sbPollTimer = null;
+  }
+}
+
+async function sendSandboxMessage() {
+  const sid = STATE.sbSid;
+  const senderId = document.getElementById("sb-sender-id").value.trim();
+  const senderName = document.getElementById("sb-sender-name").value.trim();
+  const text = document.getElementById("sb-text").value.trim();
+  const isMentioned = document.getElementById("sb-is-mentioned").checked;
+  const fileInput = document.getElementById("sb-file");
+  if (!senderId || !senderName) return toast("请填写发言人 ID 和昵称", true);
+  if (!text && !fileInput.files.length) return toast("请输入文本或选择图片", true);
+
+  const fd = new FormData();
+  fd.append("sender_id", senderId);
+  fd.append("sender_name", senderName);
+  fd.append("text", text);
+  fd.append("is_mentioned", isMentioned ? "true" : "false");
+  if (fileInput.files.length) fd.append("file", fileInput.files[0]);
+
+  try {
+    await api(`/api/admin/sandbox/${sid}/send`, { method: "POST", body: fd });
+    document.getElementById("sb-text").value = "";
+    fileInput.value = "";
+    pollSandbox(false);
+  } catch (err) {
+    toast(`发送失败: ${err.message}`, true);
+  }
+}
+
+async function revokeSandboxMsg(msgId, senderId, senderName) {
+  try {
+    await api(`/api/admin/sandbox/${STATE.sbSid}/revoke`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ target_msg_id: msgId, sender_id: senderId, sender_name: senderName }),
+    });
+    toast("已模拟撤回消息");
+    pollSandbox(true);
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function clearSandbox() {
+  try {
+    await api(`/api/admin/sandbox/${STATE.sbSid}/clear`, { method: "POST" });
+    STATE.sbAfterId[STATE.sbSid] = 0;
+    renderSandboxEvents(STATE.sbSid, [], true);
+    toast("已清空当前会话沙盒气泡");
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+// ---------- Delegated Dynamic Actions (R4-1 XSS-safe, no inline onclick interpolation) ----------
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-action]");
+  if (!btn) return;
+  const action = btn.dataset.action;
+  if (action === "bind-unbound") {
+    bindUnboundThread(btn);
+  } else if (action === "delete-member-card") {
+    deleteMemberCard(btn.dataset.senderId || "", btn.dataset.displayName || "");
+  } else if (action === "hard-delete-memory") {
+    hardDeleteMemory(Number(btn.dataset.memId), btn.dataset.fact || "");
+  } else if (action === "delete-reminder") {
+    deleteReminder(Number(btn.dataset.reminderId), btn.dataset.content || "");
+  } else if (action === "update-sticker") {
+    updateStickerTags(Number(btn.dataset.stickerId));
+  } else if (action === "delete-sticker") {
+    deleteSticker(Number(btn.dataset.stickerId), btn.dataset.stickerLabel || "");
+  } else if (action === "revoke-sandbox") {
+    revokeSandboxMsg(btn.dataset.msgId || "", btn.dataset.senderId || "", btn.dataset.senderName || "");
+  }
+});
+
+// ---------- Init ----------
+bindSessionPills("mem-session-pills", (sid) => { STATE.memSid = sid; loadSessionMemory(); });
+bindSessionPills("cfg-session-pills", (sid) => { STATE.cfgSid = sid; fillSessionConfigForm(sid); });
+bindSessionPills("stk-session-pills", (sid) => { STATE.stkSid = sid; loadStickers(); });
+bindSessionPills("sb-session-pills", (sid) => {
+  STATE.sbSid = sid;
+  populateSpeakerPresets(sid);
+  pollSandbox(true);
+});
+
+(async function init() {
+  populateSpeakerPresets("couple");
+  try {
+    const auth = await fetch("/api/admin/auth/status").then((r) => r.json());
+    document.getElementById("hdr-status").textContent = `${auth.admin_host}:${auth.admin_port}`;
+    if (auth.auth_required && !STATE.token) {
+      document.getElementById("auth-box").style.display = "block";
+    } else {
+      loadOverview();
+    }
+  } catch (err) {
+    toast("后台初始化连接失败", true);
+  }
+})();
+</script>
+</body>
+</html>

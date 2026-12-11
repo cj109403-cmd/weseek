@@ -1,0 +1,44 @@
+{
+  "file": "ev_002_message.committed.json",
+  "event": {
+    "cursor": "333",
+    "kind": "message.committed",
+    "data": {
+      "direction": "incoming",
+      "messageId": "msg_demo_010",
+      "origin": "live",
+      "threadId": "demo_group_001"
+    },
+    "createdAt": "2026-01-01T12:00:19Z"
+  },
+  "message": {
+    "accountId": "account-test-0001",
+    "appMessageType": null,
+    "body": "@小助 hi",
+    "createdAt": "2026-01-01T12:00:20Z",
+    "direction": "incoming",
+    "id": "msg_demo_010",
+    "link": null,
+    "media": [],
+    "mentions": {
+      "all": false,
+      "self": true,
+      "source": "msgsource.atuserlist",
+      "state": "known",
+      "userIds": [
+        "user_bot_self"
+      ]
+    },
+    "peerId": "demo_group_001",
+    "projection": "official-profile",
+    "quote": null,
+    "senderId": "user_alice",
+    "serverId": "1000000000000000010",
+    "threadId": "demo_group_001",
+    "type": 1,
+    "version": "0000000000000000000000000000000000000000000000000000000000000014"
+  },
+  "assets": null,
+  "media_summary": null,
+  "media_jobs": null
+}

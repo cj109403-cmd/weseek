@@ -1,0 +1,47 @@
+{
+  "file": "ev_011_message.recalled.json",
+  "event": {
+    "cursor": "445",
+    "kind": "message.recalled",
+    "data": {
+      "messageId": "msg_demo_001",
+      "observedAt": "2026-01-01T12:00:29Z",
+      "origin": "live",
+      "serverId": "1000000000000000001",
+      "threadId": "demo_group_001"
+    },
+    "createdAt": "2026-01-01T12:00:30Z"
+  },
+  "message": {
+    "accountId": "account-test-0001",
+    "appMessageType": null,
+    "body": "[Message recalled]",
+    "createdAt": "2026-01-01T12:00:31Z",
+    "direction": "incoming",
+    "id": "msg_demo_001",
+    "link": null,
+    "media": [],
+    "mentions": {
+      "all": false,
+      "self": false,
+      "source": null,
+      "state": "known",
+      "userIds": []
+    },
+    "peerId": "demo_group_001",
+    "projection": "official-profile",
+    "quote": null,
+    "recall": {
+      "observedAt": "2026-01-01T12:00:32Z",
+      "replacementText": "\"Alice\" 撤回了一条消息"
+    },
+    "senderId": "user_alice",
+    "serverId": "1000000000000000001",
+    "threadId": "demo_group_001",
+    "type": 10000,
+    "version": "0000000000000000000000000000000000000000000000000000000000000017"
+  },
+  "assets": null,
+  "media_summary": null,
+  "media_jobs": null
+}
