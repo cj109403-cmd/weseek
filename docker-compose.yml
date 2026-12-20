@@ -7,7 +7,8 @@
 
 services:
   agent-wechat-native:
-    image: ${AGENT_WECHAT_IMAGE:-ghcr.io/thisnick/agent-wechat-native@sha256:835392382fc4cf7be68ffadc8c18a66777d27aa992556511accc3b661a461c7b}
+    # 默认固定 v4.13.0 多架构 digest（含 PR #1080 遇 -13 静默续期与 PR #1290 每 24h 定时续期，彻底解决 72h 掉线）
+    image: ${AGENT_WECHAT_IMAGE:-ghcr.io/thisnick/agent-wechat-native@sha256:9562586a046eefdd72c5b17266f4acb066853fe5d0c5d90140297a320ff284ef}
     network_mode: host
     user: "10001:10001"
     read_only: true

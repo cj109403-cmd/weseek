@@ -1,6 +1,6 @@
-# `agent-wechat-native`（v4.0.0）HTTP / SSE 接口契约说明
+# `agent-wechat-native`（v4.13.0）HTTP / SSE 接口契约说明
 
-> 参考基线：`ghcr.io/thisnick/agent-wechat-native@sha256:835392382fc4cf7be68ffadc8c18a66777d27aa992556511accc3b661a461c7b`（`v4.0.0`），对应上游 `thisnick/agent-wechat` `interfaces/http/openapi.json`。  
+> 参考基线：`ghcr.io/thisnick/agent-wechat-native@sha256:9562586a046eefdd72c5b17266f4acb066853fe5d0c5d90140297a320ff284ef`（`v4.13.0`，向后兼容 `v4.0.0` 契约，并内置每 24 小时定时静默续期与 `-13` 续期保护），对应上游 `thisnick/agent-wechat` `interfaces/http/openapi.json`。  
 > 最小权限红线：WeSeek 仅使用 `read + send + media` 作用域，不调用任何 `login` / `admin` / 加好友 / 拉人踢人 / 改群名 / 朋友圈接口。
 
 ---
