@@ -183,6 +183,7 @@ class AgentWeChatAdapter(BaseAdapter):
         self._callback: MessageCallback | None = None
         self._running = False
         self._sending_paused = False
+        self._security_locked = False
         self._sse_task: asyncio.Task[None] | None = None
         self._member_sync_task: asyncio.Task[None] | None = None
         self._thread_queues: dict[str, asyncio.Queue[_QueuedThreadEvent]] = {}
@@ -230,8 +231,19 @@ class AgentWeChatAdapter(BaseAdapter):
         self._session_stores[session_id] = store
 
     def set_sending_paused(self, paused: bool) -> None:
-        """由 Watchdog 在检测到掉线时调用暂停发送，恢复在线后解除。"""
+        """由 Watchdog 在检测到掉线时调用暂停发送，恢复在线后解除（安全风控锁定时禁止自动解除）。"""
+        if not paused and self._security_locked:
+            return
         self._sending_paused = bool(paused)
+
+    @property
+    def security_locked(self) -> bool:
+        return self._security_locked
+
+    def clear_security_lock(self) -> None:
+        """人工确认账号解除限制后，可显式清除安全熔断锁。"""
+        self._security_locked = False
+        self._sending_paused = False
 
     @property
     def sending_paused(self) -> bool:
@@ -708,6 +720,7 @@ class AgentWeChatAdapter(BaseAdapter):
             "status": raw_status,
             "detail": detail,
             "sending_paused": self._sending_paused,
+            "security_locked": self._security_locked,
             "account_id": self.account_id,
             "last_event_at": self._last_event_at,
             "consecutive_failures": self._consecutive_failures,
@@ -1113,6 +1126,43 @@ class AgentWeChatAdapter(BaseAdapter):
             pass
         return ""
 
+    _SECURITY_WARNING_KEYWORDS = (
+        "微信安全提醒",
+        "异常的使用行为",
+        "非官方客户端",
+        "使用外挂",
+        "限制",
+        "安全验证",
+        "账号违规",
+    )
+
+    async def _inspect_official_security_notice(self, account_id: str, message_id: str) -> None:
+        """监听官方微信团队（thread_id=weixin）消息：命中风控/限制提醒立即硬熔断外发并推告警。"""
+        try:
+            msg = await self._fetch_message_with_retry(account_id, message_id)
+        except Exception as exc:
+            logger.debug("拉取 weixin 官方通知失败（忽略）: messageId=%s err=%s", message_id, exc)
+            return
+        if not isinstance(msg, dict) or str(msg.get("direction") or "").lower() == "outgoing":
+            return
+        body = str(msg.get("body") or "").strip()
+        link = msg.get("link") if isinstance(msg.get("link"), dict) else {}
+        title = str(link.get("title") or "").strip()
+        desc = str(link.get("description") or "").strip()
+        combined = " ".join(part for part in (title, desc, body) if part)
+        if not combined or not any(kw in combined for kw in self._SECURITY_WARNING_KEYWORDS):
+            return
+
+        self._security_locked = True
+        self._sending_paused = True
+        snippet = combined[:240]
+        logger.error("检测到微信官方安全/风控提醒，已立即锁定并暂停全部外发: %s", snippet)
+        if self.notifier is not None:
+            await self.notifier.emit(
+                "wechat_security_warning",
+                f"收到微信团队安全提醒，已自动锁定并停止全部外发（需人工核查后再恢复）：{snippet}",
+            )
+
     async def _handle_sse_payload(
         self,
         account_id: str,
@@ -1137,7 +1187,9 @@ class AgentWeChatAdapter(BaseAdapter):
         try:
             if kind in ("message.committed", "message.updated", "message.recalled"):
                 thread_id = str(data.get("threadId") or "").strip()
-                if thread_id and self._resolve_session_id(thread_id) is None:
+                if thread_id == "weixin" and kind == "message.committed" and msg_id:
+                    await self._inspect_official_security_notice(account_id, msg_id)
+                elif thread_id and self._resolve_session_id(thread_id) is None:
                     # 未绑定会话：不拉消息内容、不送大脑，仅记录台账并每个 id 打 1 次 INFO 日志
                     if kind == "message.committed":
                         await self._record_unbound_thread(account_id, thread_id)

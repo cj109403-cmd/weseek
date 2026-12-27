@@ -39,6 +39,10 @@ from app.core.multimodal import MultimodalPreprocessor, ProcessedMedia
 from app.core.rate_limit import (
     OutboundRateLimiter,
     beijing_now,
+    compute_human_ack_delay_sec,
+    compute_human_attachment_delay_sec,
+    compute_human_typing_delay_sec,
+    compute_min_outbound_gap_sec,
     compute_typing_delay_sec,
     format_beijing_datetime,
     is_in_quiet_hours,
@@ -159,6 +163,8 @@ class SessionWorker:
         # 出站内容短窗防重（60s 内同一目标相同正文绝不重发两遍）
         self._recent_sent_digests: deque[tuple[float, str, str]] = deque()
         self._last_ack_text: str = ""
+        # 上一次实际调用适配器外发接口的单调时间戳（用于跨消息防连发最小间隔）
+        self._last_outbound_mono: float | None = None
         self.last_debug_trace: dict[str, object] | None = None
 
     def reload_session_config(self, new_scfg: SessionConfig) -> None:
@@ -939,8 +945,17 @@ class SessionWorker:
         digest = hashlib.sha256(cleaned.encode("utf-8")).hexdigest()
         self._recent_sent_digests.append((self._clock(), target_id, digest))
 
+    async def _enforce_min_outbound_gap(self) -> None:
+        """确保同一会话任意两次出站发包之间保持至少 1.2–2.2s 随机间隔，避免机器连击。"""
+        if not self.send_delay_enabled or self._last_outbound_mono is None:
+            return
+        min_gap = compute_min_outbound_gap_sec(rng=self._rng)
+        elapsed = self._clock() - self._last_outbound_mono
+        if elapsed < min_gap:
+            await asyncio.sleep(round(min_gap - elapsed, 3))
+
     async def _send_lightweight_ack(self, *, target_id: str, text: str) -> None:
-        """耗时任务轻量回执：仅在 on 模式、未停嘴未暂停且未超限时立即发一句短缓冲语。"""
+        """耗时任务轻量回执：仅在 on 模式、未停嘴未暂停且未超限时加拟人起手停顿后发出。"""
         if not self.scfg.enabled or not text.strip():
             return
         if await self.get_effective_outbound_mode() != "on":
@@ -958,8 +973,12 @@ class SessionWorker:
         )
         if limit_reason is not None:
             return
+        if self.send_delay_enabled:
+            await asyncio.sleep(compute_human_ack_delay_sec(rng=self._rng))
+            await self._enforce_min_outbound_gap()
         try:
             await self.adapter.send_text(target_id, text)
+            self._last_outbound_mono = self._clock()
         except Exception as exc:
             logger.debug("[%s] 轻量回执发送失败（忽略不影响主任务）: %s", self.session_id, exc)
 
@@ -1078,10 +1097,17 @@ class SessionWorker:
                 return f"dropped:{limit_reason}" if not sent_any else "sent"
 
             if self.send_delay_enabled and not from_reminder:
-                if idx == 0:
-                    await asyncio.sleep(compute_typing_delay_sec(chunk, is_direct=is_direct))
-                elif plan.mode == "chat" and high > 0:
-                    await asyncio.sleep(self._rng.uniform(low, high))
+                await asyncio.sleep(
+                    compute_human_typing_delay_sec(
+                        chunk,
+                        is_direct=is_direct,
+                        is_followup_chunk=(idx > 0),
+                        mode=plan.mode,
+                        split_delay_range=(low, high),
+                        rng=self._rng,
+                    )
+                )
+            await self._enforce_min_outbound_gap()
 
             send_kwargs: dict[str, Any] = {}
             if idx == 0:
@@ -1101,6 +1127,7 @@ class SessionWorker:
                 await self.adapter.send_text(target_id, chunk, **send_kwargs)
             else:
                 await self.adapter.send_text(target_id, chunk)
+            self._last_outbound_mono = self._clock()
             self._record_sent_outbound_digest(target_id, chunk)
             await self.store.append_message(
                 sender_id="bot",
@@ -1121,8 +1148,10 @@ class SessionWorker:
                 await self._record_outbound_dropped(limit_reason)
             else:
                 if self.send_delay_enabled:
-                    await asyncio.sleep(0.4)
+                    await asyncio.sleep(compute_human_attachment_delay_sec(kind="sticker", rng=self._rng))
+                await self._enforce_min_outbound_gap()
                 await self.adapter.send_image(target_id, plan.sticker_path)
+                self._last_outbound_mono = self._clock()
                 sent_any = True
 
         # 受控文件附件统一走出口闸门与限速（紧跟同一次回复摘要发出时，避免因每分钟条数刚好满而丢弃已承诺的文档）
@@ -1138,8 +1167,10 @@ class SessionWorker:
                 await self._record_outbound_dropped(limit_reason)
                 break
             if self.send_delay_enabled:
-                await asyncio.sleep(0.5)
+                await asyncio.sleep(compute_human_attachment_delay_sec(kind="file", rng=self._rng))
+            await self._enforce_min_outbound_gap()
             await self.adapter.send_file(target_id, att.file_path, filename=att.filename)
+            self._last_outbound_mono = self._clock()
             await self.store.append_message(
                 sender_id="bot",
                 sender_name="AI",

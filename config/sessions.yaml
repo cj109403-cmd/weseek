@@ -46,7 +46,7 @@ sessions:
     - 小助
     persona_file: prompts/presets/couple.example.md
     debounce_sec: 2.5
-    mention_debounce_sec: 0.8
+    mention_debounce_sec: 1.2
     max_wait_sec: 8.0
     cooldown_sec: 45
     always_reply: false
@@ -54,8 +54,8 @@ sessions:
     split_chat_messages: true
     split_max_chunks: 3
     split_delay_sec:
-    - 0.8
-    - 1.8
+    - 1.4
+    - 3.2
     sticker_enabled: true
     sticker_probability: 0.35
     web_search_enabled: true
@@ -75,7 +75,7 @@ sessions:
     - 小助
     persona_file: prompts/presets/family.example.md
     debounce_sec: 3.0
-    mention_debounce_sec: 0.8
+    mention_debounce_sec: 1.2
     max_wait_sec: 8.0
     cooldown_sec: 180
     always_reply: false
@@ -83,8 +83,8 @@ sessions:
     split_chat_messages: true
     split_max_chunks: 2
     split_delay_sec:
-    - 1.0
     - 1.8
+    - 3.6
     sticker_enabled: true
     sticker_probability: 0.15
     web_search_enabled: true
@@ -103,7 +103,7 @@ sessions:
     bot_aliases: []
     persona_file: prompts/presets/private.example.md
     debounce_sec: 1.5
-    mention_debounce_sec: 0.8
+    mention_debounce_sec: 1.2
     max_wait_sec: 8.0
     cooldown_sec: 0
     always_reply: true
@@ -111,8 +111,8 @@ sessions:
     split_chat_messages: true
     split_max_chunks: 3
     split_delay_sec:
-    - 0.8
-    - 1.5
+    - 1.2
+    - 2.8
     sticker_enabled: true
     sticker_probability: 0.2
     web_search_enabled: true
@@ -131,7 +131,7 @@ sessions:
     - 小助
     persona_file: prompts/presets/friends.example.md
     debounce_sec: 2.5
-    mention_debounce_sec: 0.8
+    mention_debounce_sec: 1.2
     max_wait_sec: 8.0
     cooldown_sec: 45
     always_reply: false
@@ -139,8 +139,8 @@ sessions:
     split_chat_messages: true
     split_max_chunks: 3
     split_delay_sec:
-    - 0.8
-    - 1.8
+    - 1.4
+    - 3.2
     sticker_enabled: true
     sticker_probability: 0.35
     web_search_enabled: true

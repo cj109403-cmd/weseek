@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import random
 import time
 from collections import deque
 from datetime import datetime, timedelta, timezone
@@ -67,6 +68,56 @@ def compute_typing_delay_sec(text: str, *, is_direct: bool = False) -> float:
     """R3-0 (P1-8)：首条打字延迟 = 每字 0.15s，钳制在 [2.0, 10.0]s；被 @ 或引用时减半。"""
     raw = max(2.0, min(10.0, len(text.strip()) * 0.15))
     return round(raw * 0.5, 3) if is_direct else round(raw, 3)
+
+
+def compute_human_typing_delay_sec(
+    text: str,
+    *,
+    is_direct: bool = False,
+    is_followup_chunk: bool = False,
+    mode: str = "chat",
+    split_delay_range: tuple[float, float] = (1.4, 3.2),
+    rng: random.Random | None = None,
+) -> float:
+    """拟人化发消息延迟：在基准打字时间上叠加随机抖动，消除固定周期与多段 0ms 连发特征。"""
+    r = rng or random
+    clean_len = len((text or "").strip())
+    if not is_followup_chunk:
+        base = compute_typing_delay_sec(text, is_direct=is_direct)
+        jittered = base * r.uniform(0.78, 1.28)
+        lo = 1.0 if is_direct else 1.5
+        hi = 6.5 if is_direct else 12.0
+        return round(max(lo, min(hi, jittered)), 3)
+
+    low, high = split_delay_range
+    low = max(0.8, float(low))
+    high = max(low, float(high))
+    if mode == "task":
+        raw = min(2.4, clean_len * 0.03) + r.uniform(max(1.8, low), max(3.6, high))
+        return round(max(2.0, min(6.5, raw)), 3)
+
+    raw = r.uniform(low, high) + min(1.2, clean_len * 0.04)
+    return round(max(1.0, min(5.5, raw)), 3)
+
+
+def compute_human_ack_delay_sec(*, rng: random.Random | None = None) -> float:
+    """耗时任务轻量回执起手停顿（1.0–2.4s 随机，避免收到消息后 0ms 毫秒级秒回）。"""
+    r = rng or random
+    return round(r.uniform(1.0, 2.4), 3)
+
+
+def compute_human_attachment_delay_sec(*, kind: str = "sticker", rng: random.Random | None = None) -> float:
+    """表情包/文件附件发出前随机停顿，模拟真人选图或选文件操作。"""
+    r = rng or random
+    if kind == "file":
+        return round(r.uniform(1.8, 4.0), 3)
+    return round(r.uniform(1.2, 2.8), 3)
+
+
+def compute_min_outbound_gap_sec(*, rng: random.Random | None = None) -> float:
+    """同一会话任意两次出站 API 调用之间的最小随机防连发间隔（1.2–2.2s）。"""
+    r = rng or random
+    return round(r.uniform(1.2, 2.2), 3)
 
 
 class OutboundRateLimiter:
