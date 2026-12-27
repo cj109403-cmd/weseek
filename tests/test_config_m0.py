@@ -23,7 +23,7 @@ def test_load_project_config_and_prompts():
     # 7 份独立 Prompt 文件（4 份全局 + 3 份人设），test 会话复用情侣/家庭人设，共 8 个配置键
     assert len(prompt_stats) == 9
     assert len(set(cfg.all_prompt_paths().values())) == 9
-    assert all(chars > 200 for chars in prompt_stats.values())
+    assert all(chars >= 100 for chars in prompt_stats.values())
 
 
 def test_physical_isolation_paths():

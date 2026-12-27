@@ -57,7 +57,7 @@ def test_prompts_override_dir_precedence_fallback_and_traversal_guard(tmp_path: 
     builtin_rules = cfg.load_prompt("prompts/core/global_rules.md", variables={"BOT_NAME": "WeSeek"})
     assert "一步到位" in builtin_rules
     builtin_friends = cfg.load_prompt("prompts/presets/friends.example.md", variables={"BOT_NAME": "WeSeek"})
-    assert "好友群人设模板" in builtin_friends
+    assert "好友/测试群" in builtin_friends and "WeSeek" in builtin_friends
 
     # 3. 路径穿越必须被硬拦截
     with pytest.raises(ValueError, match="越界|非法"):

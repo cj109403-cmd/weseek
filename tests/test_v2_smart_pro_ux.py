@@ -364,14 +364,14 @@ def test_rewritten_prompts_contract() -> None:
     c = (PROJECT_ROOT / "prompts" / "presets" / "couple.example.md").read_text(encoding="utf-8")
     f = (PROJECT_ROOT / "prompts" / "presets" / "family.example.md").read_text(encoding="utf-8")
     p = (PROJECT_ROOT / "prompts" / "presets" / "private.example.md").read_text(encoding="utf-8")
+    fr = (PROJECT_ROOT / "prompts" / "presets" / "friends.example.md").read_text(encoding="utf-8")
     r = (PROJECT_ROOT / "prompts" / "core" / "router_judge.md").read_text(encoding="utf-8")
 
-    for banned in ("按你们的处境分几档", "具体店名我不瞎报", "我帮你们缩范围", "各有利弊看你选择"):
-        assert banned in g
-    assert "视频号" in g
-    assert "万能搭子" in c and "绿茶" in c
-    assert "晚辈参谋" in f and "省份" in f and "年份" in f and "诈骗" in f
-    assert "锐度" in p and "各有利弊" in p
+    assert "DeepSeek" in g and "一步到位" in g and "不踢皮球" in g and "视频号" in g
+    assert "绝不站队" in c and "商场老连锁" in c
+    assert "省份" in f and "年份" in f and "诈骗" in f
+    assert "老友" in p and "不和稀泥" in p
+    assert "测试群" in fr
     assert "吃喝探店" in r and "need_search=true" in r
 
 
