@@ -19,6 +19,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from app.adapters.agent_wechat import AgentWeChatAdapter
 from app.adapters.base import BaseAdapter
 from app.adapters.mock_web import MockWebAdapter
+from app.adapters.wxauto_adapter import WxAutoAdapter
 from app.web.routes import AppRuntimeContext, router as admin_router
 from app.config import ALLOWED_SESSION_IDS, LOCAL_ONLY_HOSTS, AppConfig, load_config
 from app.core.budget import BudgetGuard
@@ -54,9 +55,11 @@ def create_app(
         ):
             raise ValueError(f"安全红线拒绝：禁止绑定非本地地址 {cfg.env.admin_host!r}")
 
-        # R4-1 (P1-13)：真实协议模式强制 ADMIN_TOKEN 非空，绝不允许免密暴露真实微信大脑后台
-        if cfg.env.adapter_mode == "agent_wechat" and not cfg.env.admin_token.strip():
-            raise ValueError("安全红线拒绝：ADAPTER_MODE=agent_wechat 时必须配置非空 ADMIN_TOKEN")
+        # R4-1 (P1-13)：真实微信模式（agent_wechat / wxauto）强制 ADMIN_TOKEN 非空，绝不允许免密暴露真实微信大脑后台
+        if cfg.env.adapter_mode in ("agent_wechat", "wxauto") and not cfg.env.admin_token.strip():
+            raise ValueError(
+                f"安全红线拒绝：ADAPTER_MODE={cfg.env.adapter_mode} 时必须配置非空 ADMIN_TOKEN"
+            )
 
         db_manager = DatabaseManager(cfg)
         await db_manager.initialize_all()
@@ -99,6 +102,11 @@ def create_app(
                 notifier=notifier,
                 global_meta=db_manager.global_meta,
             )
+        elif cfg.env.adapter_mode == "wxauto":
+            adapter = WxAutoAdapter(
+                cfg,
+                notifier=notifier,
+            )
         else:
             adapter = MockWebAdapter(cfg)
 
@@ -121,7 +129,10 @@ def create_app(
         await adapter.start(orchestrator.on_message)
 
         watchdog: ProtocolWatchdog | None = None
-        if cfg.env.adapter_mode == "agent_wechat" or isinstance(adapter, AgentWeChatAdapter):
+        if (
+            cfg.env.adapter_mode in ("agent_wechat", "wxauto")
+            or isinstance(adapter, (AgentWeChatAdapter, WxAutoAdapter))
+        ):
             watchdog = ProtocolWatchdog(
                 adapter=adapter,
                 notifier=notifier,
@@ -200,6 +211,42 @@ def create_app(
             callback=_weekly_review_drafts,
         )
 
+        async def _daily_sticker_hunt() -> None:
+            """每天下午 15:20 为启用表情包的非家庭会话（couple/private/test）自主淘 1–2 张新表情包。"""
+            if budget_guard is not None:
+                bstatus = await budget_guard.get_status()
+                if bstatus.soft_limited or bstatus.hard_limited:
+                    return
+            added_summary: dict[str, int] = {}
+            for sid in ("couple", "private", "test"):
+                scfg = cfg.get_session(sid)
+                if not scfg.enabled or not scfg.sticker_enabled:
+                    continue
+                worker = orchestrator.get_worker(sid)
+                try:
+                    hunted = await worker.sticker_hunter.hunt_for_session(
+                        session_id=sid,
+                        store=worker.store,
+                        count=2,
+                    )
+                    if hunted:
+                        added_summary[sid] = len(hunted)
+                except Exception as exc:
+                    logger.warning("[%s] 每日自主淘表情包失败: %s", sid, exc)
+            if added_summary:
+                await notifier.emit(
+                    "daily_sticker_hunt_done",
+                    f"每日 15:20 自主淘图入库完成：{added_summary}",
+                    skip_external_push=True,
+                )
+
+        scheduler.register_daily(
+            "daily_sticker_hunt",
+            hour=15,
+            minute=20,
+            callback=_daily_sticker_hunt,
+        )
+
         async def _scan_due_reminders() -> None:
             """v2 Part 6：每 30 秒扫描各物理隔离会话的到期定时提醒，走统一出口闸门准点推送（不受安静时段拦截）。"""
             now_ts = float(scheduler._now_provider())
@@ -212,7 +259,11 @@ def create_app(
                     continue
                 if bool(getattr(adapter, "sending_paused", False)):
                     continue
-                target_id = scfg.wechat_thread_id.strip() if cfg.env.adapter_mode == "agent_wechat" else sid
+                target_id = (
+                    scfg.wechat_thread_id.strip()
+                    if cfg.env.adapter_mode in ("agent_wechat", "wxauto")
+                    else sid
+                )
                 if not target_id:
                     continue
                 due_list = await worker.store.get_due_reminders(now_ts=now_ts)

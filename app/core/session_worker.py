@@ -50,6 +50,7 @@ from app.core.rate_limit import (
 from app.core.reminders import NaturalLanguageReminderController
 from app.core.responder import ReplyPlan, ReplyResponder
 from app.core.router import MessageRouter, detect_mention, detect_mention_all
+from app.core.sticker_hunter import StickerHunter, detect_sticker_hunt_request
 from app.llm.deepseek_client import DeepSeekClient
 from app.llm.embedding_client import BailianEmbeddingClient
 from app.memory.db import DatabaseManager, GlobalMetaDB
@@ -109,6 +110,7 @@ class SessionWorker:
         clock: Callable[[], float] | None = None,
         rng: random.Random | None = None,
         send_delay_enabled: bool = True,
+        sticker_hunter: StickerHunter | None = None,
     ) -> None:
         if session_id not in ALLOWED_SESSION_IDS:
             raise ValueError(f"物理隔离拒绝：非白名单 session_id={session_id!r}")
@@ -138,6 +140,11 @@ class SessionWorker:
         self._clock = clock or time.monotonic
         self._rng = rng or random.Random()
         self.send_delay_enabled = send_delay_enabled
+        self.sticker_hunter = sticker_hunter or StickerHunter(
+            config=config,
+            deepseek=getattr(responder, "deepseek", None),
+            rng=self._rng,
+        )
 
         self.stats = WorkerStats()
         self._raw_queue: asyncio.Queue[UnifiedMessage] = asyncio.Queue()
@@ -283,6 +290,22 @@ class SessionWorker:
             if self._raw_queue.empty() and not self._pending_items and not self._reply_busy:
                 self._idle_event.set()
             return
+        # 群友发来的表情包自动顺手收藏到当前会话独立 stickers/ 库（物理隔离，零额外模型开销）
+        if (
+            self.scfg.sticker_enabled
+            and not msg.is_self
+            and msg.msg_type == "sticker"
+            and msg.media_path
+        ):
+            try:
+                await self.sticker_hunter.collect_inbound_sticker(
+                    session_id=self.session_id,
+                    store=self.store,
+                    media_path=msg.media_path,
+                    caption=processed.l1_content,
+                )
+            except Exception as exc:
+                logger.debug("[%s] 顺手收藏表情包忽略异常: %s", self.session_id, exc)
         # R3-3 (P1-4)：收到人类回应或 @ 机器人时更新无人接话冷却翻倍状态
         self._on_human_message_for_cooldown(msg, now)
         self._pending_items.append(
@@ -520,6 +543,61 @@ class SessionWorker:
                         is_direct=True,
                     )
                     return
+
+                # 1.6 对话触发自主淘表情包（显式 @ / 引用 / 私聊叫机器人去搜/存表情包时直达）
+                is_reply_to_bot_now = any(m.is_reply_to_bot for m in msgs)
+                if (
+                    self.scfg.sticker_enabled
+                    and self.session_id != "family"
+                    and (self.scfg.session_type == "private" or is_mentioned or is_reply_to_bot_now)
+                ):
+                    combined_req = " ".join((m.text or "").strip() for m in msgs if (m.text or "").strip())
+                    hunt_q = detect_sticker_hunt_request(combined_req)
+                    if hunt_q is not None:
+                        await self._send_lightweight_ack(
+                            target_id=target_id,
+                            text=self._rng.choice(["稍等 我去翻两个好玩的表情包", "等下 我去网上淘两张存起来"]),
+                        )
+                        hunted = await self.sticker_hunter.hunt_for_session(
+                            session_id=self.session_id,
+                            store=self.store,
+                            query=hunt_q,
+                            count=2,
+                        )
+                        if hunted:
+                            reply_text = (
+                                f"淘到了 {len(hunted)} 张新表情包存进咱们库里啦 先发一张给你们验验货"
+                                if len(hunted) > 1
+                                else "刚淘到一张新表情包存好啦 给你们瞅瞅"
+                            )
+                            hunt_plan = ReplyPlan(
+                                chunks=[reply_text],
+                                mode="chat",
+                                sticker_path=hunted[0].file_path,
+                                used_model="sticker_hunter",
+                                from_memory_command=False,
+                                is_proactive=False,
+                                raw_text=reply_text,
+                            )
+                        else:
+                            reply_text = "刚翻了一圈没挑到合适清晰的图 晚点我再帮你们重新淘"
+                            hunt_plan = ReplyPlan(
+                                chunks=[reply_text],
+                                mode="chat",
+                                sticker_path=None,
+                                used_model="sticker_hunter",
+                                from_memory_command=False,
+                                is_proactive=False,
+                                raw_text=reply_text,
+                            )
+                        await self._deliver_outbound(
+                            target_id=target_id,
+                            plan=hunt_plan,
+                            reason="自主联网淘表情包",
+                            from_memory_command=False,
+                            is_direct=True,
+                        )
+                        return
 
             # 2. 记录本轮评估前的消息版本快照 snapshot_seq_id
             snapshot_seq_id = await self.store.get_latest_seq_id()

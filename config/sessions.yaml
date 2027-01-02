@@ -25,9 +25,9 @@ global:
     record_system_events: true
     webhook_optional: true
   rate_limits:
-    group_per_minute: 6
-    global_per_hour: 60
-    global_per_day: 300
+    group_per_minute: 10
+    global_per_hour: 45
+    global_per_day: 220
     trial_half_mode: false
   quiet_hours:
     enabled: true

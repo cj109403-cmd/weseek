@@ -109,14 +109,14 @@ async def test_r3_0_gate_rate_limit_drops_and_p2_9_private_hard_limit_once_per_d
 
     try:
         w_test = orch.get_worker("test")
-        # 1. 1 分钟内发 10 条 -> 最多发出 6 条，其余 4 条记为 outbound_dropped（不含聊天原文）
-        for i in range(10):
+        # 1. 1 分钟内发 14 条 -> 最多发出 10 条，其余 4 条记为 outbound_dropped（不含聊天原文）
+        for i in range(14):
             await w_test._deliver_outbound(
                 target_id="demo_group_001",
                 plan=ReplyPlan(chunks=[f"机密测试回复_{i}"], mode="chat"),
                 is_direct=True,
             )
-        assert len(adapter.sent) == 6
+        assert len(adapter.sent) == 10
         assert w_test.stats.outbound_dropped == 4
         drops = await notifier.list_recent_events(limit=10, event_types=["outbound_dropped"])
         assert len(drops) == 4

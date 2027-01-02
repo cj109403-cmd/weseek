@@ -30,10 +30,17 @@ WeSeek is a self-hosted multi-group and private-chat AI assistant engineered for
   - **Smart native quotes**: automatically attaches WeChat native `quote` metadata when new messages arrive before the bot finishes replying.
   - **WeChat Channels honesty**: extracts card titles/authors from Channels cards without downloading video streams—never hallucinates video frames.
   - **Isolated scheduled reminders**: supports one-time, daily, and weekly recurring reminders via natural language, with native `@` pings that bypass quiet hours.
+- **Three Pluggable WeChat Adapters (Official PC WeChat Recommended)**:
+  - **`wxauto` (Recommended Low-Risk Mode)**: Drives the **official Tencent-signed Windows PC WeChat `4.1.8.x` client** via Windows UIAutomation (`wxauto4`)—**zero reverse-engineered protocol, zero DLL hooks**. Features automatic `v4_session_poll` multi-chat sidebar polling (bypassing the free-edition 1-chat subwindow limit without spawning extra Qt windows), automatic Windows `Narrator\NoRoam\RunningState=1` UIA unlock, and verified operation even on **2 vCPU / 2 GB RAM Windows Server** (with a 4 GB fixed PageFile). See [docs/windows_wxauto_setup.md](docs/windows_wxauto_setup.md).
+  - **`mock_web`**: Built-in zero-risk local WeChat-style web sandbox for 2-minute local testing without any WeChat account.
+  - **`agent_wechat` (Optional / Legacy Linux Mode)**: Supports `thisnick/agent-wechat` HTTP/SSE contract (`read + send + media` least privilege).
+- **Autonomous Sticker Hunter & Collector**:
+  - Passively collects incoming group stickers into each session's isolated `stickers/` store (SHA-256 deduplicated, zero extra LLM cost, disabled for family groups).
+  - Hunts fresh memes on demand (`@bot find some cat stickers`) or daily at 15:20 UTC+8, filtered by SSRF/DNS checks, aspect/size rules, and DeepSeek Flash vision quality screening.
 - **Human-Like Outbound Pacing & Production Safety Guardrails**:
   - **Randomized human typing cadence**: jittered typing delays, multi-chunk pauses (`2.0–6.5s` for task replies, `1.2–3.6s` for chat), randomized sticker/file delays, and a mandatory `1.2–2.2s` minimum anti-burst gap between outbound API calls.
-  - **Official WeChat security-alert circuit breaker**: monitors official `weixin` system notices and immediately hard-locks outbound traffic + pushes an urgent alert if any security restriction notice arrives.
-  - **Least privilege & resilience**: pins `agent-wechat-native` **v4.13.0** (with built-in 24h scheduled silent session renewal and `-13` auto-renewal), uses strictly `read + send + media` scopes, dual-level `OUTBOUND_MODE` (default `off`), one-click emergency mute, daily soft/hard budget circuit breakers, 6-category PII redaction, and loopback-only (`127.0.0.1`) admin binding.
+  - **Official WeChat security-alert circuit breaker**: monitors official `weixin` / `微信团队` notices and immediately hard-locks outbound traffic + pushes an urgent alert if any security restriction notice arrives.
+  - **Least privilege & resilience**: dual-level `OUTBOUND_MODE` (default `off`), one-click emergency mute, daily soft/hard budget circuit breakers, 6-category PII redaction, and loopback-only (`127.0.0.1`) admin binding.
 - **Clean Open-Source Core + Private Override Layer**: Decouple your private personas and nicknames via `PROMPTS_OVERRIDE_DIR` (`prompts_custom/`, gitignored) and `profile_type` (`couple` / `family` / `friends` / `private`) so you can pull upstream updates without leaking personal config.
 
 ---
@@ -42,11 +49,11 @@ WeSeek is a self-hosted multi-group and private-chat AI assistant engineered for
 
 ```mermaid
 flowchart LR
-    WX["WeChat / Local Sandbox\nagent-wechat-native (read+send+media)\nor MockWebAdapter"] -->|"SSE / Events"| OR["BrainOrchestrator\nPhysical isolation by session_id"]
+    WX["WeChat / Local Sandbox\nOfficial PC WeChat (wxauto4 UIA)\nor agent-wechat / MockWebAdapter"] -->|"Events / Poll"| OR["BrainOrchestrator\nPhysical isolation by session_id"]
     OR --> W["SessionWorker\nDebounce / msg_id dedup / Version check"]
     W --> RT["MessageRouter\nFlash lightweight router + Hot window"]
     RT --> RP["ReplyResponder\nFlash search/URL + Pro reasoning\n+ Dual-mode WeChat sanitizer"]
-    RP --> FT["ControlledFileTools\nOA Paper PDF / Word(.docx) / Read-only library"]
+    RP --> FT["ControlledFileTools & StickerHunter\nOA Paper PDF / Word(.docx) / Read-only library / Stickers"]
     W --> RM["ReminderController & 30s Scheduler\nPer-session DB reminders + Native @"]
     W --> GATE["Unified Outbound Gate\nOUTBOUND_MODE / Emergency mute / Budget / Rate limit / Human pacing"]
     GATE --> WX
@@ -102,7 +109,7 @@ Keep your custom relationships, nicknames, and regional preferences completely o
 
 > **Tip for Stability**: Upstream `agent-wechat` recommends running `agent-wechat-native` on a home/office machine or residential IP in the same city as your primary mobile device rather than a datacenter IP whenever possible.
 
-Full production deployment, SSH-tunneled admin access, and daily AES-256 encrypted backups are documented in [docs/deployment.md](docs/deployment.md).
+Full Windows official WeChat deployment is documented in [docs/windows_wxauto_setup.md](docs/windows_wxauto_setup.md); Linux Docker deployment, SSH-tunneled admin access, and daily AES-256 encrypted backups are documented in [docs/deployment.md](docs/deployment.md).
 
 ---
 
@@ -111,8 +118,8 @@ Full production deployment, SSH-tunneled admin access, and daily AES-256 encrypt
 ```text
 weseek/
 ├── app/
-│   ├── adapters/        # agent_wechat (official /v1 contract + security breaker) & mock_web sandbox
-│   ├── core/            # Router, responder, dual-mode sanitizer, file tools, reminders, pacing & worker
+│   ├── adapters/        # wxauto (official PC WeChat 4.x/3.9 UIA), agent_wechat & mock_web sandbox
+│   ├── core/            # Router, responder, dual-mode sanitizer, file tools, sticker hunter, reminders, pacing & worker
 │   ├── llm/             # DeepSeek (Flash/Pro/Web Search/ASR) & optional Embedding client
 │   ├── memory/          # Isolated SQLite WAL stores, FTS5 hybrid retrieval, PII filter & async extractor
 │   ├── ops/             # Watchdog disconnect guard, UTC+8 scheduler & alert notifiers
@@ -121,9 +128,9 @@ weseek/
 ├── prompts/
 │   ├── core/            # global_rules / router_judge / search_guidelines / memory_extract / weekly_review
 │   └── presets/         # couple / family / friends / private ready-to-use templates
-├── docs/                # architecture.md / deployment.md / agent_wechat_contract.md
-├── scripts/             # check_sanitized.py (secret/PII CI gate) & backup_encrypted.sh (AES-256 backup)
-└── tests/               # 140+ pure-mock unit & regression tests
+├── docs/                # architecture.md / windows_wxauto_setup.md / deployment.md / agent_wechat_contract.md
+├── scripts/             # setup_windows_wxauto.ps1 / disconnect_rdp_keep_gui.bat / check_sanitized.py / backup_encrypted.sh
+└── tests/               # 145+ pure-mock unit & regression tests
 ```
 
 ---
@@ -145,5 +152,5 @@ docker compose --env-file .env.example config > /dev/null
 
 ## Credits & Disclaimer
 
-- **Upstream Credit**: The native WeChat protocol adapter is built on top of the official HTTP / SSE contract of [thisnick/agent-wechat](https://github.com/thisnick/agent-wechat). Huge thanks to the author and community.
+- **Upstream Credit**: Thanks to [cluic/wxauto4](https://github.com/cluic/wxauto4) (Windows UIAutomation for official PC WeChat 4.x) and [thisnick/agent-wechat](https://github.com/thisnick/agent-wechat) (official HTTP / SSE contract).
 - **Disclaimer**: WeSeek is provided under the MIT License for personal learning, research, and self-hosted experimentation only. Please comply with applicable laws and WeChat's Terms of Service. Do not use this project for spam, scraping, or privacy violations. Users assume full responsibility for any account risks or data usage.

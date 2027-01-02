@@ -103,8 +103,8 @@ class EnvSettings(BaseSettings):
     daily_budget_soft_cny: float = Field(default=6.0, alias="DAILY_BUDGET_SOFT_CNY")
     daily_budget_hard_cny: float = Field(default=15.0, alias="DAILY_BUDGET_HARD_CNY")
 
-    # 6. 通信适配器与发送总开关（默认 mock_web + off，安全默认不外发）
-    adapter_mode: Literal["mock_web", "agent_wechat"] = Field(
+    # 6. 通信适配器与发送总开关（默认 mock_web + off，安全默认不外发；支持 wxauto 官方 PC 微信 UIAutomation 与 agent_wechat）
+    adapter_mode: Literal["mock_web", "agent_wechat", "wxauto"] = Field(
         default="mock_web",
         alias="ADAPTER_MODE",
     )
@@ -119,6 +119,8 @@ class EnvSettings(BaseSettings):
         default="weseek",
         alias="AGENT_WECHAT_CONSUMER_NAME",
     )
+    wxauto_poll_interval_sec: float = Field(default=1.5, alias="WXAUTO_POLL_INTERVAL_SEC")
+    wxauto_bot_name: str = Field(default="", alias="WXAUTO_BOT_NAME")
 
     # 7. 运行时持久化目录与私有 Prompt 覆盖层
     data_dir: str = Field(default="data", alias="DATA_DIR")
